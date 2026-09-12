@@ -1,0 +1,272 @@
+.background {
+  position: fixed;
+  inset: 0;
+
+  overflow: hidden;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      120% 90% at 10% 0%,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(255, 255, 255, 0) 55%
+    ),
+    linear-gradient(155deg, #fbf9f5 0%, #f3f0ea 45%, #eceaf7 100%);
+}
+
+.aurora {
+  position: absolute;
+  inset: -30%;
+
+  background:
+    radial-gradient(
+      30% 34% at 20% 26%,
+      rgba(83, 166, 53, 0.55),
+      rgba(83, 166, 53, 0) 70%
+    ),
+    radial-gradient(
+      28% 32% at 72% 18%,
+      rgba(124, 58, 237, 0.45),
+      rgba(124, 58, 237, 0) 70%
+    ),
+    radial-gradient(
+      34% 38% at 60% 80%,
+      rgba(251, 191, 36, 0.38),
+      rgba(251, 191, 36, 0) 70%
+    ),
+    radial-gradient(
+      26% 30% at 12% 84%,
+      rgba(56, 189, 248, 0.35),
+      rgba(56, 189, 248, 0) 70%
+    );
+
+  filter: blur(90px) saturate(135%);
+  animation: drift 28s ease-in-out infinite alternate;
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+
+  background-image:
+    linear-gradient(rgba(30, 27, 24, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 27, 24, 0.055) 1px, transparent 1px);
+  background-size: 34px 34px;
+
+  -webkit-mask-image: radial-gradient(
+    85% 75% at 50% 40%,
+    #000 0%,
+    transparent 88%
+  );
+  mask-image: radial-gradient(85% 75% at 50% 40%, #000 0%, transparent 88%);
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    100deg,
+    rgba(250, 248, 245, 0.74) 0%,
+    rgba(250, 248, 245, 0.4) 48%,
+    rgba(250, 248, 245, 0.66) 100%
+  );
+  backdrop-filter: blur(6px);
+}
+
+/* Isometric cube: hexagon silhouette + three shaded faces from one gradient. */
+.cube {
+  position: absolute;
+
+  width: var(--cube-size);
+  height: var(--cube-size);
+
+  background: conic-gradient(
+    from -60deg at 50% 50%,
+    var(--cube-top) 0deg 120deg,
+    var(--cube-right) 120deg 240deg,
+    var(--cube-left) 240deg 360deg
+  );
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  opacity: var(--cube-opacity);
+  filter: blur(var(--cube-blur));
+
+  animation: float var(--cube-duration) ease-in-out infinite alternate;
+  animation-delay: var(--cube-delay);
+}
+
+.cubeGrass {
+  top: 6%;
+  left: 5%;
+
+  --cube-size: 280px;
+  --cube-top: #6cc24a;
+  --cube-right: #477a2b;
+  --cube-left: #35601f;
+  --cube-blur: 16px;
+  --cube-opacity: 0.85;
+  --cube-duration: 22s;
+  --cube-delay: 0s;
+}
+
+.cubeAmethyst {
+  top: 48%;
+  left: -6%;
+
+  --cube-size: 380px;
+  --cube-top: #c4b5fd;
+  --cube-right: #7c3aed;
+  --cube-left: #4c1d95;
+  --cube-blur: 42px;
+  --cube-opacity: 0.55;
+  --cube-duration: 30s;
+  --cube-delay: -6s;
+}
+
+.cubeGold {
+  top: 14%;
+  right: 10%;
+
+  --cube-size: 190px;
+  --cube-top: #fcd34d;
+  --cube-right: #d97706;
+  --cube-left: #92400e;
+  --cube-blur: 13px;
+  --cube-opacity: 0.72;
+  --cube-duration: 18s;
+  --cube-delay: -3s;
+}
+
+.cubeStone {
+  right: -8%;
+  bottom: -14%;
+
+  --cube-size: 440px;
+  --cube-top: #e2e8f0;
+  --cube-right: #94a3b8;
+  --cube-left: #64748b;
+  --cube-blur: 55px;
+  --cube-opacity: 0.45;
+  --cube-duration: 34s;
+  --cube-delay: -10s;
+}
+
+.cubeLapis {
+  top: 64%;
+  right: 24%;
+
+  --cube-size: 150px;
+  --cube-top: #7dd3fc;
+  --cube-right: #0ea5e9;
+  --cube-left: #075985;
+  --cube-blur: 11px;
+  --cube-opacity: 0.6;
+  --cube-duration: 20s;
+  --cube-delay: -8s;
+}
+
+.cubeMoss {
+  top: -8%;
+  left: 40%;
+
+  --cube-size: 230px;
+  --cube-top: #a3e635;
+  --cube-right: #4d7c0f;
+  --cube-left: #365314;
+  --cube-blur: 28px;
+  --cube-opacity: 0.5;
+  --cube-duration: 26s;
+  --cube-delay: -14s;
+}
+
+/* Three cubes offset into a small staircase, like an unfinished build. */
+.cubeStackBase {
+  bottom: 4%;
+  left: 17%;
+
+  --cube-size: 160px;
+  --cube-top: #f5d0a9;
+  --cube-right: #b06f3a;
+  --cube-left: #7c4a22;
+  --cube-blur: 9px;
+  --cube-opacity: 0.62;
+  --cube-duration: 24s;
+  --cube-delay: -2s;
+}
+
+.cubeStackMid {
+  bottom: 12%;
+  left: 24%;
+
+  --cube-size: 130px;
+  --cube-top: #6cc24a;
+  --cube-right: #477a2b;
+  --cube-left: #35601f;
+  --cube-blur: 8px;
+  --cube-opacity: 0.58;
+  --cube-duration: 24s;
+  --cube-delay: -5s;
+}
+
+.cubeStackTop {
+  bottom: 20%;
+  left: 30%;
+
+  --cube-size: 105px;
+  --cube-top: #fcd34d;
+  --cube-right: #d97706;
+  --cube-left: #92400e;
+  --cube-blur: 7px;
+  --cube-opacity: 0.5;
+  --cube-duration: 24s;
+  --cube-delay: -9s;
+}
+
+@keyframes float {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  to {
+    transform: translate3d(28px, -46px, 0) rotate(6deg);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(3%, 2%, 0) scale(1.12);
+  }
+}
+
+@media (max-width: 900px) {
+  .cubeLapis,
+  .cubeStackBase,
+  .cubeStackMid,
+  .cubeStackTop {
+    display: none;
+  }
+
+  .cubeGrass {
+    --cube-size: 200px;
+  }
+
+  .cubeGold {
+    --cube-size: 140px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora,
+  .cube {
+    animation: none;
+  }
+}

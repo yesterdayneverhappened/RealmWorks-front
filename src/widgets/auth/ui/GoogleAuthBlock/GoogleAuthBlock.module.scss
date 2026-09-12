@@ -1,0 +1,90 @@
+.block {
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+}
+
+.button {
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 50px;
+  padding: 14px 20px;
+  gap: 12px;
+
+  color: var(--main-text-color);
+  background: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: 99px;
+  box-shadow: 0 6px 14px rgba(30, 27, 24, 0.06);
+  cursor: pointer;
+
+  font-family: var(--font-figtree), sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 18px;
+
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--page-bg-color);
+  box-shadow: 0 10px 20px rgba(30, 27, 24, 0.08);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--accent-purple);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.hint {
+  margin: 0;
+
+  color: var(--secondary-text-color);
+  text-align: center;
+
+  font-family: var(--font-figtree), sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 15px;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+
+  margin-top: 4px;
+  gap: 12px;
+
+  color: var(--secondary-text-color);
+
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.divider::before,
+.divider::after {
+  flex: 1;
+
+  height: 1px;
+
+  background: rgba(30, 27, 24, 0.1);
+
+  content: "";
+}
