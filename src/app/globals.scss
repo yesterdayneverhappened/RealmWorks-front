@@ -1,5 +1,5 @@
 :root {
-  --main-color: #53a635;
+  --main-color: #7c3aed;
 
   --main-text-color: #1e1b18;
   --secondary-text-color: #6b6661;
@@ -8,14 +8,41 @@
   --bg-gray-color: var(--page-bg-color);
   --white: #fff;
 
+  --header-height: 80px;
+  --sticky-top: calc(var(--header-height) + 24px);
+
   --border-color: #efece6;
-  --main-light-color: #eef8ea;
+  --main-light-color: #f5f3ff;
 
-  --accent-purple: #7c3aed;
+  --card-border-color: #e5e0dc;
+  --surface-muted-color: #e9e7e4;
+  --surface-muted-border-color: #d6d2cd;
+
+  --accent-purple: var(--main-color);
+  --accent-purple-light: #a855f7;
   --accent-purple-bg: #f5f3ff;
+  --accent-purple-tag-bg: #eee7fc;
   --accent-purple-shadow: rgba(124, 58, 237, 0.08);
+  --accent-purple-banner-shadow: rgba(124, 58, 237, 0.1);
 
-  --shadow-color: rgba(83, 166, 53, 0.12);
+  --accent-rose: #f43f5e;
+  --accent-rose-bg: #fff1f2;
+  --accent-blue: #3b82f6;
+  --accent-blue-bg: #eff6ff;
+  --accent-coral: #ff6b6b;
+  --accent-coral-bg: #ffebeb;
+  --accent-cyan: #06b6d4;
+  --accent-cyan-bg: #ecfeff;
+  --accent-amber: #fbbf24;
+  --accent-amber-bg: #fef3c7;
+  --ink-dark-color: #261f33;
+
+  --wash-purple: rgba(171, 128, 240, 0.13);
+  --wash-cyan: rgba(107, 196, 227, 0.1);
+  --wash-pink: rgba(230, 176, 204, 0.09);
+
+  --card-shadow: rgba(30, 27, 24, 0.03);
+  --shadow-color: rgba(124, 58, 237, 0.08);
 }
 
 html,

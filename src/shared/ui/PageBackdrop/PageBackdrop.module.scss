@@ -1,0 +1,52 @@
+.page {
+  position: relative;
+  isolation: isolate;
+
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+.ambient {
+  position: absolute;
+  inset: var(--header-height) 0 0;
+  z-index: -1;
+
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wash {
+  position: absolute;
+
+  filter: blur(55px);
+}
+
+.washPurple {
+  top: 100px;
+  left: -180px;
+
+  width: 560px;
+  height: 440px;
+
+  background: var(--wash-purple);
+}
+
+.washCyan {
+  top: 620px;
+  right: -170px;
+
+  width: 490px;
+  height: 520px;
+
+  background: var(--wash-cyan);
+}
+
+.washPink {
+  top: 1304px;
+  left: 19%;
+
+  width: 620px;
+  height: 340px;
+
+  background: var(--wash-pink);
+}

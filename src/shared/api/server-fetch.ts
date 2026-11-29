@@ -1,10 +1,16 @@
-import { API_BASE_URL } from './config';
+import "server-only";
+import { API_BASE_URL } from "./config";
 
 type QueryParams = Record<string, string | number | undefined>;
+
+interface ServerFetchOptions {
+  revalidate?: number | false;
+}
 
 export async function serverFetch<T>(
   path: string,
   params?: QueryParams,
+  { revalidate = 60 }: ServerFetchOptions = {},
 ): Promise<T> {
   const url = new URL(path, API_BASE_URL);
 
@@ -17,7 +23,7 @@ export async function serverFetch<T>(
   }
 
   const response = await fetch(url.toString(), {
-    next: { revalidate: 60 },
+    next: { revalidate },
   });
 
   if (!response.ok) {

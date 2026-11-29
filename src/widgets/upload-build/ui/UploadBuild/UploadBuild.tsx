@@ -48,7 +48,10 @@ const UploadBuild = () => {
         </form>
 
         <aside className={styles.sidebar}>
-          <BuildPreviewCard selectedCategory={selectedCategory} />
+          <BuildPreviewCard
+            selectedCategory={selectedCategory}
+            selectedTags={selectedTags}
+          />
           <PublishChecklist />
         </aside>
       </div>

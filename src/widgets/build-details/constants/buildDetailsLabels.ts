@@ -7,6 +7,13 @@ interface BuildComment {
   avatarTone: UserAvatarTone;
 }
 
+export type GallerySlideTone = "sky" | "sakura" | "sunset" | "meadow" | "dusk";
+
+interface GallerySlide {
+  label: string;
+  tone: GallerySlideTone;
+}
+
 export const buildDetailsLabels = {
   category: "Castles",
   title: "Zephyr Cloud Castle & Gardens",
@@ -14,8 +21,20 @@ export const buildDetailsLabels = {
   publishedAt: "Published March 12, 2026",
   followCreator: "+ Follow Creator",
   galleryAriaLabel: "Build gallery",
-  visualizerTitle: "3D Visualization",
-  visualizerPlaceholder: "3D preview placeholder",
+  galleryThumbnailAriaLabel: "Show view",
+  gallery: [
+    { label: "Cloud base", tone: "sky" },
+    { label: "Sakura terraces", tone: "sakura" },
+    { label: "Sunset spire", tone: "sunset" },
+    { label: "Hanging gardens", tone: "meadow" },
+    { label: "Waterfalls at dusk", tone: "dusk" },
+  ] satisfies GallerySlide[],
+  schematic: {
+    title: "Schematic viewer",
+    status: "In development",
+    description:
+      "Layer-by-layer 3D preview of the schematic is on its way. For now, download the file to explore it in your world.",
+  },
   aboutTitle: "About this Build",
   description:
     "An astronomical palace floating gracefully above the cloud line. Features fully detailed interior banquet halls, a master bedroom in the central spire, auto-harvesting wheat and melon crops in the hanging gardens, and three custom-designed waterfalls cascading into the void. Completely built in Survival over the course of 3 months. Perfect as a base or spawn hub!",
@@ -52,4 +71,5 @@ export const buildDetailsLabels = {
   downloadSchematic: "Download Schematic",
   addToFavorites: "Add to Favorites",
   relatedTitle: "Related Builds",
+  relatedAuthorPrefix: "by",
 };

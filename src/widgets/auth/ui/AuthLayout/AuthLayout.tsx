@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LogoMark } from "@/shared/ui/LogoMark";
 import { authLabels } from "../../constants/authLabels";
 import AuthBackground from "../AuthBackground/AuthBackground";
 import styles from "./AuthLayout.module.scss";
@@ -31,13 +31,7 @@ const AuthLayout = ({
             className={styles.logo}
             aria-label={authLabels.brand.homeAriaLabel}
           >
-            <Image
-              src="/icons/logo-cube.svg"
-              alt=""
-              width={36}
-              height={32}
-              priority
-            />
+            <LogoMark />
             <span>{authLabels.brand.logo}</span>
           </Link>
 

@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { currentUser } from "@/entities/users/constants/mockUsers";
 import UserAvatar from "@/entities/users/ui/UserAvatar/UserAvatar";
+import { LogoMark } from "@/shared/ui/LogoMark";
 import { headerLabels } from "../../constants/headerLabels";
 import styles from "./Header.module.scss";
 
@@ -87,14 +87,7 @@ const Header = ({ activeItem }: HeaderProps) => {
         className={styles.logo}
         aria-label={headerLabels.homeAriaLabel}
       >
-        <Image
-          src="/icons/logo-cube.svg"
-          alt=""
-          width={36}
-          height={32}
-          priority
-          className={styles.logoIcon}
-        />
+        <LogoMark />
         <span className={styles.logoText}>{headerLabels.logo}</span>
       </Link>
 

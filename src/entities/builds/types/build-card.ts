@@ -29,3 +29,17 @@ export interface BuildListItem {
   hasSchematic: boolean;
   publishedAt: string;
 }
+
+export type BuildCardData = Pick<
+  BuildListItem,
+  | "id"
+  | "title"
+  | "category"
+  | "tags"
+  | "author"
+  | "previewTone"
+  | "imageUrl"
+  | "likes"
+  | "comments"
+  | "downloads"
+>;

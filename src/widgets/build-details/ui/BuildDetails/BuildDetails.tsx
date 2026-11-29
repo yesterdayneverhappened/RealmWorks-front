@@ -1,12 +1,13 @@
 import { mockBuilds } from "@/entities/builds/constants/mockBuilds";
-import BuildCard from "@/entities/builds/ui/BuildCard/BuildCard";
+import BuildMiniCard from "@/entities/builds/ui/BuildMiniCard/BuildMiniCard";
 import { currentUser } from "@/entities/users/constants/mockUsers";
 import UserAvatar from "@/entities/users/ui/UserAvatar/UserAvatar";
 import UserInline from "@/entities/users/ui/UserInline/UserInline";
 import { buildDetailsLabels } from "../../constants/buildDetailsLabels";
+import BuildGallery from "../BuildGallery/BuildGallery";
 import styles from "./BuildDetails.module.scss";
 
-const relatedBuilds = mockBuilds.slice(0, 4);
+const relatedBuilds = mockBuilds.slice(1, 5);
 
 const HeartIcon = () => (
   <svg
@@ -36,54 +37,7 @@ const DownloadIcon = () => (
     aria-hidden="true"
   >
     <path
-      d="M8 2V10"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M4.667 6.667L8 10L11.333 6.667"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M2.667 12.667H13.333"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const CloseCircleIcon = () => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 18 18"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    aria-hidden="true"
-  >
-    <path
-      d="M9 16.5C13.1421 16.5 16.5 13.1421 16.5 9C16.5 4.85786 13.1421 1.5 9 1.5C4.85786 1.5 1.5 4.85786 1.5 9C1.5 13.1421 4.85786 16.5 9 16.5Z"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M11.25 6.75L6.75 11.25"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M6.75 6.75L11.25 11.25"
+      d="M8 2V10M4.667 6.667L8 10L11.333 6.667M2.667 12.667H13.333"
       stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"
@@ -102,14 +56,7 @@ const ArrowRightIcon = () => (
     aria-hidden="true"
   >
     <path
-      d="M4.333 8H11.667"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M8.667 5L11.667 8L8.667 11"
+      d="M4.333 8H11.667M8.667 5L11.667 8L8.667 11"
       stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"
@@ -118,64 +65,47 @@ const ArrowRightIcon = () => (
   </svg>
 );
 
+const CubeIcon = () => (
+  <svg
+    width="40"
+    height="40"
+    viewBox="0 0 18 18"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <path
+      d="M7.5 16.5v-6m0 0L1.75 6.667M7.5 10.5l8.787-5.272M16.5 10.5a1.5 1.5 0 0 1-.728 1.286l-7.5 4.5a1.5 1.5 0 0 1-1.604-.037l-4.5-3a1.5 1.5 0 0 1-.668-1.249V7.5a1.5 1.5 0 0 1 .728-1.286l7.5-4.5a1.5 1.5 0 0 1 1.604.037l4.5 3A1.5 1.5 0 0 1 16.5 6v4.5Z"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
 const BuildDetails = () => {
   return (
     <main className={styles.page}>
-      <div className={styles.layout}>
-        <section
-          className={styles.gallery}
-          aria-label={buildDetailsLabels.galleryAriaLabel}
-        >
-          <div className={`${styles.photo} ${styles.mainPhoto}`} />
-          <div className={`${styles.photo} ${styles.sidePhoto}`} />
-          <div className={`${styles.photo} ${styles.sidePhoto}`} />
-        </section>
+      <BuildGallery />
 
-        <aside className={styles.getBuildCard}>
-          <h2 className={styles.getBuildTitle}>
-            {buildDetailsLabels.getBuildTitle}
-          </h2>
+      <section className={styles.schematicCard}>
+        <span className={styles.schematicIcon}>
+          <CubeIcon />
+        </span>
+        <h2 className={styles.schematicTitle}>
+          {buildDetailsLabels.schematic.title}
+        </h2>
+        <span className={styles.schematicStatus}>
+          {buildDetailsLabels.schematic.status}
+        </span>
+        <p className={styles.schematicDescription}>
+          {buildDetailsLabels.schematic.description}
+        </p>
+      </section>
 
-          <div className={styles.statsCard}>
-            <div className={styles.statRow}>
-              <span className={styles.statLabel}>
-                <span className={`${styles.statIcon} ${styles.likesIcon}`}>
-                  <HeartIcon />
-                </span>
-                {buildDetailsLabels.likesLabel}
-              </span>
-              <span className={styles.statValue}>
-                {buildDetailsLabels.likesValue}
-              </span>
-            </div>
-
-            <div className={styles.statRow}>
-              <span className={styles.statLabel}>
-                <span className={`${styles.statIcon} ${styles.downloadsIcon}`}>
-                  <DownloadIcon />
-                </span>
-                {buildDetailsLabels.downloadsLabel}
-              </span>
-              <span className={styles.statValue}>
-                {buildDetailsLabels.downloadsValue}
-              </span>
-            </div>
-          </div>
-
-          <div className={styles.actionButtons}>
-            <button className={styles.downloadButton} type="button">
-              <CloseCircleIcon />
-              {buildDetailsLabels.downloadSchematic}
-            </button>
-            <button className={styles.favoriteButton} type="button">
-              <HeartIcon />
-              {buildDetailsLabels.addToFavorites}
-            </button>
-          </div>
-        </aside>
-
-        <div className={styles.contentBlocks}>
-          <section className={styles.authorCard}>
+      <div className={styles.twoColumn}>
+        <div className={styles.mainColumn}>
+          <section className={`${styles.card} ${styles.authorCard}`}>
             <span className={styles.category}>
               {buildDetailsLabels.category}
             </span>
@@ -195,16 +125,7 @@ const BuildDetails = () => {
             </div>
           </section>
 
-          <section className={styles.visualizerCard}>
-            <h2 className={styles.sectionTitle}>
-              {buildDetailsLabels.visualizerTitle}
-            </h2>
-            <div className={styles.visualizerPlaceholder}>
-              {buildDetailsLabels.visualizerPlaceholder}
-            </div>
-          </section>
-
-          <section className={styles.aboutCard}>
+          <section className={`${styles.card} ${styles.aboutCard}`}>
             <h2 className={styles.sectionTitle}>
               {buildDetailsLabels.aboutTitle}
             </h2>
@@ -220,7 +141,7 @@ const BuildDetails = () => {
             </div>
           </section>
 
-          <section className={styles.commentsCard}>
+          <section className={`${styles.card} ${styles.commentsCard}`}>
             <h2 className={styles.sectionTitle}>
               {buildDetailsLabels.commentsTitle}
             </h2>
@@ -274,17 +195,64 @@ const BuildDetails = () => {
           </section>
         </div>
 
-        <section className={styles.relatedSection}>
-          <h2 className={styles.relatedTitle}>
-            {buildDetailsLabels.relatedTitle}
+        <aside className={`${styles.card} ${styles.getBuildCard}`}>
+          <h2 className={styles.getBuildTitle}>
+            {buildDetailsLabels.getBuildTitle}
           </h2>
-          <div className={styles.relatedGrid}>
-            {relatedBuilds.map((build) => (
-              <BuildCard key={build.id} build={build} />
-            ))}
+
+          <div className={styles.statsCard}>
+            <div className={styles.statRow}>
+              <span className={styles.statLabel}>
+                <span className={`${styles.statIcon} ${styles.likesIcon}`}>
+                  <HeartIcon />
+                </span>
+                {buildDetailsLabels.likesLabel}
+              </span>
+              <span className={styles.statValue}>
+                {buildDetailsLabels.likesValue}
+              </span>
+            </div>
+
+            <div className={styles.statRow}>
+              <span className={styles.statLabel}>
+                <span className={`${styles.statIcon} ${styles.downloadsIcon}`}>
+                  <DownloadIcon />
+                </span>
+                {buildDetailsLabels.downloadsLabel}
+              </span>
+              <span className={styles.statValue}>
+                {buildDetailsLabels.downloadsValue}
+              </span>
+            </div>
           </div>
-        </section>
+
+          <div className={styles.actionButtons}>
+            <button className={styles.downloadButton} type="button">
+              <DownloadIcon />
+              {buildDetailsLabels.downloadSchematic}
+            </button>
+            <button className={styles.favoriteButton} type="button">
+              <HeartIcon />
+              {buildDetailsLabels.addToFavorites}
+            </button>
+          </div>
+        </aside>
       </div>
+
+      <section className={styles.relatedSection}>
+        <h2 className={styles.relatedTitle}>
+          {buildDetailsLabels.relatedTitle}
+        </h2>
+        <div className={styles.relatedGrid}>
+          {relatedBuilds.map((build) => (
+            <BuildMiniCard
+              key={build.id}
+              build={build}
+              authorPrefix={buildDetailsLabels.relatedAuthorPrefix}
+            />
+          ))}
+        </div>
+      </section>
     </main>
   );
 };

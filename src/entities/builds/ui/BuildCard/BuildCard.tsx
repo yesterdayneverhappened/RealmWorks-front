@@ -1,13 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import CategoryBadge from "@/entities/categories/ui/CategoryBadge/CategoryBadge";
 import TagsList from "@/entities/tags/ui/TagsList/TagsList";
 import UserInline from "@/entities/users/ui/UserInline/UserInline";
-import type { BuildListItem, BuildPreviewTone } from "../../types/build-card";
+import { formatCount } from "@/shared/lib/format-count";
+import type { BuildCardData, BuildPreviewTone } from "../../types/build-card";
+import CommentIcon from "../icons/CommentIcon";
+import DownloadIcon from "../icons/DownloadIcon";
+import HeartIcon from "../icons/HeartIcon";
 import styles from "./BuildCards.module.scss";
 
 interface BuildCardProps {
-  build: BuildListItem;
+  build: BuildCardData;
 }
 
 const previewToneClass: Record<BuildPreviewTone, string> = {
@@ -31,64 +34,44 @@ const BuildCard = ({ build }: BuildCardProps) => {
               src={build.imageUrl}
               alt={build.title}
               fill
-              sizes="100%"
+              sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 432px"
               className={styles.previewImage}
             />
-          ) : (
-            <span className={styles.previewLabel}>{build.category}</span>
-          )}
+          ) : null}
+
+          <span className={styles.previewLabel}>{build.category}</span>
         </div>
 
         <div className={styles.details}>
           <div className={styles.meta}>
-            <CategoryBadge label={build.category} />
-
-            <div className={styles.likes}>
-              <Image
-                src="/icons/heart.svg"
-                alt="like"
-                width={14}
-                height={14}
-                className={styles.likeIcon}
-              />
-              {build.likes}
-            </div>
-          </div>
-
-          <div className={styles.info}>
             <h2 className={styles.title}>{build.title}</h2>
 
-            <UserInline
-              name={build.author.name}
-              avatarUrl={build.author.avatarUrl}
-              tone={build.author.avatarTone}
-            />
-
-            <TagsList tags={build.tags} />
+            <span className={styles.likes}>
+              <span className={styles.likeIcon}>
+                <HeartIcon />
+              </span>
+              {formatCount(build.likes)}
+            </span>
           </div>
 
-          <div className={styles.stats}>
-            <div className={styles.stat}>
-              <Image
-                src="/icons/download.svg"
-                alt="download"
-                width={14}
-                height={14}
-                className={styles.likeIcon}
-              />
-              {build.downloads}
-            </div>
+          <UserInline
+            name={build.author.name}
+            avatarUrl={build.author.avatarUrl}
+            tone={build.author.avatarTone}
+          />
 
-            <div className={styles.stat}>
-              <Image
-                src="/icons/message-circle.svg"
-                alt="comment"
-                width={14}
-                height={14}
-                className={styles.likeIcon}
-              />
-              {build.comments}
-            </div>
+          <TagsList tags={build.tags} />
+
+          <div className={styles.stats}>
+            <span className={styles.stat}>
+              <DownloadIcon />
+              {formatCount(build.downloads)}
+            </span>
+
+            <span className={styles.stat}>
+              <CommentIcon />
+              {formatCount(build.comments)}
+            </span>
           </div>
         </div>
       </article>

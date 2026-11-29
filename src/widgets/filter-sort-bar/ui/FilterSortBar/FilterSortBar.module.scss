@@ -5,14 +5,16 @@
   flex-direction: column;
   align-items: flex-start;
 
-  margin: 0 48px 24px;
+  width: calc(100% - 96px);
+  max-width: 1344px;
+  margin: 0 auto 32px;
   padding: 24px;
   gap: 20px;
 
   background: var(--white);
   border: 1px solid var(--border-color);
-  border-radius: 24px;
-  box-shadow: 0 8px 16px rgba(30, 27, 24, 0.03);
+  border-radius: 8px;
+  box-shadow: 0 8px 16px var(--card-shadow);
 }
 
 .topRow {
@@ -24,8 +26,10 @@
   gap: 24px;
 }
 
-.searchBox {
+.topRow .searchBox {
   width: min(460px, 100%);
+
+  border-radius: 4px;
 }
 
 .sortGroup {
@@ -49,18 +53,18 @@
   box-sizing: border-box;
 
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
 
-  flex-shrink: 0;
+  cursor: pointer;
+  appearance: none;
 
   font-family: var(--font-figtree), sans-serif;
   font-size: 13px;
   font-weight: 600;
   line-height: 16px;
   white-space: nowrap;
-  cursor: pointer;
-  appearance: none;
 }
 
 .sortPill {
@@ -70,19 +74,28 @@
   color: var(--main-text-color);
   background: var(--bg-gray-color);
   border: 1px solid var(--border-color);
-  border-radius: 99px;
+  border-radius: 8px;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.sortPill:hover {
+  border-color: var(--card-border-color);
+}
+
+.sortPillActive,
+.sortPillActive:hover {
+  color: var(--white);
+  background: var(--accent-rose);
+  border-color: var(--accent-rose);
 }
 
 .sortPill:focus-visible,
 .categoryChip:focus-visible {
-  outline: 2px solid var(--main-color);
+  outline: 2px solid var(--accent-purple);
   outline-offset: 2px;
-}
-
-.sortPillActive {
-  color: var(--white);
-  background: var(--main-color);
-  border-color: var(--main-color);
 }
 
 .categoryChips {
@@ -99,7 +112,11 @@
   min-height: 32px;
   padding: 8px 16px;
 
-  border-radius: 12px;
+  color: var(--chip-color);
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border, var(--chip-color));
+  border-radius: 4px;
+
   transition:
     transform 0.15s ease,
     box-shadow 0.15s ease,
@@ -107,48 +124,45 @@
 }
 
 .categoryChip:hover {
-  transform: translateY(-1px);
   filter: brightness(0.97);
+  transform: translateY(-1px);
 }
 
 .categoryChip0,
 .categoryChip7 {
-  color: var(--main-color);
-  background: var(--main-light-color);
-  border: 1px solid var(--main-color);
+  --chip-color: var(--accent-rose);
+  --chip-bg: var(--accent-rose-bg);
 }
 
 .categoryChip1,
 .categoryChip5 {
-  color: #3b82f6;
-  background: #eff6ff;
-  border: 1px solid #3b82f6;
+  --chip-color: var(--accent-blue);
+  --chip-bg: var(--accent-blue-bg);
 }
 
 .categoryChip2 {
-  color: #ff6b6b;
-  background: #ffebeb;
-  border: 1px solid #ff6b6b;
+  --chip-color: var(--accent-coral);
+  --chip-bg: var(--accent-coral-bg);
 }
 
 .categoryChip3,
 .categoryChip6 {
-  color: #06b6d4;
-  background: #ecfeff;
-  border: 1px solid #06b6d4;
+  --chip-color: var(--accent-cyan);
+  --chip-bg: var(--accent-cyan-bg);
 }
 
 .categoryChip4 {
-  color: #261f33;
-  background: #fef3c7;
-  border: 1px solid #fbbf24;
+  --chip-color: var(--ink-dark-color);
+  --chip-bg: var(--accent-amber-bg);
+  --chip-border: var(--accent-amber);
 }
 
 .categoryChipActive,
 .categoryChipActive:hover {
-  font-weight: 700;
   filter: none;
-  box-shadow: 0 0 0 2px var(--white), 0 0 0 4px currentColor;
+  box-shadow:
+    0 0 0 2px var(--white),
+    0 0 0 4px var(--chip-border, var(--chip-color));
 }
 
 @media (max-width: 1000px) {
@@ -157,7 +171,7 @@
     align-items: stretch;
   }
 
-  .searchBox {
+  .topRow .searchBox {
     width: 100%;
   }
 
@@ -167,9 +181,17 @@
   }
 }
 
+@media (max-width: 900px) {
+  .bar {
+    width: calc(100% - 48px);
+    margin-bottom: 24px;
+  }
+}
+
 @media (max-width: 700px) {
   .bar {
-    margin: 0 16px 20px;
+    width: calc(100% - 32px);
+    margin-bottom: 20px;
     padding: 18px;
     gap: 16px;
   }
@@ -177,7 +199,7 @@
   .categoryChips {
     flex-wrap: nowrap;
     overflow-x: auto;
-    padding-bottom: 2px;
+    padding: 4px 4px 6px;
   }
 }
 

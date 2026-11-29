@@ -72,7 +72,7 @@
 
 .sidebar {
   position: sticky;
-  top: 24px;
+  top: var(--sticky-top);
 
   display: flex;
   flex-direction: column;

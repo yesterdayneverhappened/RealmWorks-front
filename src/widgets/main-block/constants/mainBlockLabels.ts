@@ -1,6 +1,6 @@
 export const mainBlockLabels = {
   eyebrow: "COMMUNITY HUB",
-  title: "Discover the most creative blocks in the universe",
+  title: "Find your next build",
   description:
-    "Welcome to RealmWorks. Explore thousands of community-crafted castles, redstone wonders, and survival masterpieces.",
+    "Explore community schematics, check your supplies, and build one layer at a time.",
 };

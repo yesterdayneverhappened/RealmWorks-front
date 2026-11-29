@@ -1,6 +1,21 @@
 import { mainBlockLabels } from "../../constants/mainBlockLabels";
 import styles from "./MainBlock.module.scss";
 
+const cubes = [
+  styles.cubeBackLeft,
+  styles.cubeBackRight,
+  styles.cubeFrontLeft,
+  styles.cubeFrontRight,
+  styles.cubeTop,
+];
+
+const sparkles = [
+  styles.sparkleOne,
+  styles.sparkleTwo,
+  styles.sparkleThree,
+  styles.sparkleFour,
+];
+
 const MainBlock = () => {
   return (
     <section className={styles.banner}>
@@ -11,9 +26,15 @@ const MainBlock = () => {
       </div>
 
       <div className={styles.visual} aria-hidden="true">
-        <span className={styles.block} />
-        <span className={styles.block} />
-        <span className={styles.block} />
+        <div className={styles.stack}>
+          {cubes.map((cube) => (
+            <span key={cube} className={`${styles.cube} ${cube}`} />
+          ))}
+        </div>
+
+        {sparkles.map((sparkle) => (
+          <span key={sparkle} className={`${styles.sparkle} ${sparkle}`} />
+        ))}
       </div>
     </section>
   );
