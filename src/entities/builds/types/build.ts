@@ -49,7 +49,16 @@ export interface Build {
   isLiked: boolean;
 }
 
+export type BuildSort =
+  | "newest"
+  | "oldest"
+  | "popular"
+  | "unpopular"
+  | "downloads";
+
 export interface BuildsQuery {
   page?: number;
   limit?: number;
+  search?: string;
+  sort?: BuildSort;
 }

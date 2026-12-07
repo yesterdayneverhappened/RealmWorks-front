@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useInfiniteBuilds } from "@/entities/builds/hooks/useInfiniteBuilds";
 import { mapBuildToCard } from "@/entities/builds/lib/map-build-to-card";
-import type { Build } from "@/entities/builds/types/build";
+import type { Build, BuildSort } from "@/entities/builds/types/build";
 import BuildCard from "@/entities/builds/ui/BuildCard/BuildCard";
 import BuildCardSkeleton from "@/entities/builds/ui/BuildCardSkeleton/BuildCardSkeleton";
 import { useInView } from "@/shared/lib/use-in-view";
@@ -17,6 +17,8 @@ interface BuildsFeedMoreProps {
   startPage: number;
   hasNextPage: boolean;
   renderedIds: string[];
+  search?: string;
+  sort?: BuildSort;
 }
 
 function collectNewBuilds(pages: Build[][], renderedIds: string[]): Build[] {
@@ -37,6 +39,8 @@ const BuildsFeedMore = ({
   startPage,
   hasNextPage: serverHasNextPage,
   renderedIds,
+  search,
+  sort,
 }: BuildsFeedMoreProps) => {
   const [isStarted, setIsStarted] = useState(false);
   const { ref, inView } = useInView<HTMLDivElement>({ rootMargin: "400px" });
@@ -50,7 +54,7 @@ const BuildsFeedMore = ({
     isLoading,
     isFetchingNextPage,
     isError,
-  } = useInfiniteBuilds({ startPage, enabled: isStarted });
+  } = useInfiniteBuilds({ startPage, enabled: isStarted, search, sort });
 
   const canLoadMore = isStarted ? hasNextPage : serverHasNextPage;
 

@@ -2,6 +2,7 @@ import { getBuildsOnServer } from "@/entities/builds/api/get-builds.server";
 import { BUILDS_PAGE_SIZE } from "@/entities/builds/constants/pagination";
 import { mapBuildToCard } from "@/entities/builds/lib/map-build-to-card";
 import { resolveBuildCovers } from "@/entities/builds/lib/resolve-build-covers";
+import type { BuildSort } from "@/entities/builds/types/build";
 import BuildCard from "@/entities/builds/ui/BuildCard/BuildCard";
 import { getFileUrlOnServer } from "@/entities/files/api/get-file-url.server";
 import { buildsFeedLabels } from "../../constants/buildsFeedLabels";
@@ -10,11 +11,19 @@ import styles from "./BuildsFeed.module.scss";
 
 const FIRST_PAGE = 1;
 
-const BuildsFeed = async () => {
-  const firstPage = await getBuildsOnServer({
+interface BuildsFeedProps {
+  search?: string;
+  sort?: BuildSort;
+}
+
+const BuildsFeed = async ({ search, sort = "newest" }: BuildsFeedProps) => {
+  const query = {
     page: FIRST_PAGE,
     limit: BUILDS_PAGE_SIZE,
-  }).catch((error: unknown) => {
+    search: search || undefined,
+    sort,
+  };
+  const firstPage = await getBuildsOnServer(query).catch((error: unknown) => {
     console.error("Failed to load builds feed", error);
     return null;
   });
@@ -28,7 +37,11 @@ const BuildsFeed = async () => {
   }
 
   if (firstPage.data.length === 0) {
-    return <p className={styles.state}>{buildsFeedLabels.empty}</p>;
+    return (
+      <p className={styles.state}>
+        {search ? buildsFeedLabels.noResults : buildsFeedLabels.empty}
+      </p>
+    );
   }
 
   const builds = await resolveBuildCovers(
@@ -43,9 +56,12 @@ const BuildsFeed = async () => {
       ))}
 
       <BuildsFeedMore
+        key={`${search ?? ""}:${sort}`}
         startPage={FIRST_PAGE + 1}
         hasNextPage={firstPage.meta.hasNextPage}
         renderedIds={firstPage.data.map((build) => build.id)}
+        search={search}
+        sort={sort}
       />
     </section>
   );

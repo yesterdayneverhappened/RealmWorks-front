@@ -3,7 +3,11 @@ export const filterSortBarLabels = {
   searchAriaLabel: "Search builds",
   searchPlaceholder: "Search builds, creators, or tags...",
   sortBy: "Sort by:",
-  sortOptions: ["Newest", "Most Liked", "Most Downloaded"],
+  sortOptions: [
+    { id: "newest", label: "Newest" },
+    { id: "popular", label: "Most Liked" },
+    { id: "downloads", label: "Most Downloaded" },
+  ] as const,
   categories: [
     "Castles",
     "Redstone",

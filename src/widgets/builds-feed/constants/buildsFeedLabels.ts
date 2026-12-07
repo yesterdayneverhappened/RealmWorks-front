@@ -4,5 +4,6 @@ export const buildsFeedLabels = {
   loadMoreError: "Couldn't load more builds.",
   retry: "Try again",
   empty: "No builds have been published yet.",
+  noResults: "No builds match your search.",
   end: "You've seen all builds",
 };
