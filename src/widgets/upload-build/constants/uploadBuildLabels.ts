@@ -17,6 +17,7 @@ export const uploadBuildLabels = {
   uploadPhotos: "Drop photos here or browse",
   uploadSchematic: "Drop schematic file here or browse",
   publish: "Publish Build",
+  publishing: "Publishing...",
   saveDraft: "Save Draft",
   coverHint: "PNG, JPG, or WEBP up to 10MB",
   schematicHint: ".schem, .schematic, or .litematic",
@@ -35,18 +36,13 @@ export const uploadBuildLabels = {
     tags: "Tags",
     tagsPlaceholder: "Fantasy, Sky, MegaBuild",
   },
-  categories: [
-    "Castles",
-    "Redstone",
-    "Pixel Art",
-    "Survival",
-    "Medieval",
-    "Sci-Fi",
-    "Organic",
-    "Modern",
-  ],
-  selectedCategory: "Castles",
   suggestedTags: ["Fantasy", "Sky", "MegaBuild", "SurvivalFriendly"],
+  errors: {
+    incomplete:
+      "Add a title, description, category, photo, and schematic before publishing.",
+    auth: "Sign in to publish a build.",
+    publish: "We could not publish this build. Please try again.",
+  },
   checklist: {
     photo: "At least one photo",
     details: "Clear title and description",

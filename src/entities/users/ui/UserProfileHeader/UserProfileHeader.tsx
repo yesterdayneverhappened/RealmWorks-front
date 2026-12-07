@@ -29,16 +29,18 @@ const UserProfileHeader = ({ user, actions }: UserProfileHeaderProps) => {
           {actions ? <div className={styles.actions}>{actions}</div> : null}
         </div>
 
-        <p className={styles.bio}>{user.bio}</p>
+        {user.bio ? <p className={styles.bio}>{user.bio}</p> : null}
 
-        <div className={styles.stats}>
-          {user.stats.map((stat) => (
-            <div key={stat.label} className={styles.stat}>
-              <span className={styles.statValue}>{stat.value}</span>
-              <span className={styles.statLabel}>{stat.label}</span>
-            </div>
-          ))}
-        </div>
+        {user.stats.length > 0 ? (
+          <div className={styles.stats}>
+            {user.stats.map((stat) => (
+              <div key={stat.label} className={styles.stat}>
+                <span className={styles.statValue}>{stat.value}</span>
+                <span className={styles.statLabel}>{stat.label}</span>
+              </div>
+            ))}
+          </div>
+        ) : null}
       </div>
     </section>
   );

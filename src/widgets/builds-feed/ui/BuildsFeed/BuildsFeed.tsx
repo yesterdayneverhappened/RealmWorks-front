@@ -1,7 +1,9 @@
 import { getBuildsOnServer } from "@/entities/builds/api/get-builds.server";
 import { BUILDS_PAGE_SIZE } from "@/entities/builds/constants/pagination";
 import { mapBuildToCard } from "@/entities/builds/lib/map-build-to-card";
+import { resolveBuildCovers } from "@/entities/builds/lib/resolve-build-covers";
 import BuildCard from "@/entities/builds/ui/BuildCard/BuildCard";
+import { getFileUrlOnServer } from "@/entities/files/api/get-file-url.server";
 import { buildsFeedLabels } from "../../constants/buildsFeedLabels";
 import BuildsFeedMore from "../BuildsFeedMore/BuildsFeedMore";
 import styles from "./BuildsFeed.module.scss";
@@ -29,9 +31,14 @@ const BuildsFeed = async () => {
     return <p className={styles.state}>{buildsFeedLabels.empty}</p>;
   }
 
+  const builds = await resolveBuildCovers(
+    firstPage.data,
+    getFileUrlOnServer,
+  );
+
   return (
     <section className={styles.grid} aria-label={buildsFeedLabels.ariaLabel}>
-      {firstPage.data.map((build) => (
+      {builds.map((build) => (
         <BuildCard key={build.id} build={mapBuildToCard(build)} />
       ))}
 

@@ -2,7 +2,8 @@
   display: flex;
   flex-direction: column;
 
-  gap: 12px;
+  width: 100%;
+  gap: 22px;
 }
 
 .button {
@@ -13,34 +14,30 @@
   justify-content: center;
 
   width: 100%;
-  min-height: 50px;
-  padding: 14px 20px;
+  min-height: 54px;
+  padding: 15px 16px;
   gap: 12px;
 
   color: var(--main-text-color);
   background: var(--white);
   border: 1px solid var(--border-color);
-  border-radius: 99px;
-  box-shadow: 0 6px 14px rgba(30, 27, 24, 0.06);
+  border-radius: 4px;
   cursor: pointer;
 
   font-family: var(--font-figtree), sans-serif;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
-  line-height: 18px;
+  line-height: 22px;
 
-  transition:
-    background 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: background 0.15s ease;
 }
 
 .button:hover:not(:disabled) {
   background: var(--page-bg-color);
-  box-shadow: 0 10px 20px rgba(30, 27, 24, 0.08);
 }
 
 .button:focus-visible {
-  outline: 2px solid var(--accent-purple);
+  outline: 2px solid var(--main-color);
   outline-offset: 2px;
 }
 
@@ -49,33 +46,19 @@
   opacity: 0.7;
 }
 
-.hint {
-  margin: 0;
-
-  color: var(--secondary-text-color);
-  text-align: center;
-
-  font-family: var(--font-figtree), sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 15px;
-}
-
 .divider {
   display: flex;
   align-items: center;
 
-  margin-top: 4px;
-  gap: 12px;
+  gap: 16px;
 
   color: var(--secondary-text-color);
 
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 14px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-family: var(--font-figtree), sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  white-space: nowrap;
 }
 
 .divider::before,
@@ -84,7 +67,7 @@
 
   height: 1px;
 
-  background: rgba(30, 27, 24, 0.1);
+  background: var(--border-color);
 
   content: "";
 }

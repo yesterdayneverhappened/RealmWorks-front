@@ -5,6 +5,8 @@ export const headerLabels = {
   searchAriaLabel: "Search",
   upload: "Upload Build",
   profileAriaLabel: "User profile",
+  login: "Log in",
+  register: "Sign up",
   nav: {
     explore: "Explore",
     categories: "Categories",

@@ -1,9 +1,6 @@
-import type { User } from "./user";
-
 export interface LoginPayload {
   email: string;
   password: string;
-  remember?: boolean;
 }
 
 export interface RegisterPayload {
@@ -12,7 +9,22 @@ export interface RegisterPayload {
   password: string;
 }
 
-export interface AuthResponse {
-  token: string;
-  user: User;
+export interface TokenPair {
+  accessToken: string;
+  refreshToken: string;
+}
+
+export interface RegisteredUser {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface CurrentUser {
+  id: string;
+  name: string;
+  email: string;
+  avatarUrl: string | null;
+  createdAt: string;
+  updatedAt: string;
 }

@@ -1,13 +1,7 @@
-import { Header } from "@/widgets/headers";
 import { Profile } from "@/widgets/profile";
 
 const ProfilePage = () => {
-  return (
-    <div>
-      <Header />
-      <Profile />
-    </div>
-  );
+  return <Profile />;
 };
 
 export default ProfilePage;

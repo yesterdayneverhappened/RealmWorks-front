@@ -9,6 +9,7 @@ import styles from "../UploadBuild/UploadBuild.module.scss";
 
 interface BuildPreviewCardProps {
   title: string;
+  authorName: string;
   selectedCategory: string;
   selectedTags: string[];
   photos: UploadPhoto[];
@@ -16,6 +17,7 @@ interface BuildPreviewCardProps {
 
 const BuildPreviewCard = ({
   title,
+  authorName,
   selectedCategory,
   selectedTags,
   photos,
@@ -88,7 +90,7 @@ const BuildPreviewCard = ({
           </span>
         </div>
 
-        <UserInline name={preview.author} tone="gold" />
+        {authorName ? <UserInline name={authorName} tone="gold" /> : null}
 
         {selectedTags.length > 0 ? (
           <div className={styles.previewTags}>

@@ -1,8 +1,8 @@
 import { apiClient } from "@/shared/api/client";
-import type { AuthResponse, LoginPayload } from "../types/auth";
+import type { LoginPayload, TokenPair } from "../types/auth";
 
-export async function login(payload: LoginPayload): Promise<AuthResponse> {
-  const { data } = await apiClient.post<AuthResponse>("/auth/login", payload);
+export async function login(payload: LoginPayload): Promise<TokenPair> {
+  const { data } = await apiClient.post<TokenPair>("/auth/login", payload);
 
   return data;
 }

@@ -150,9 +150,40 @@
   border-radius: 50%;
 }
 
+.account {
+  display: flex;
+  align-items: center;
+
+  gap: 20px;
+}
+
+.accountLink {
+  color: var(--secondary-text-color);
+  font-family: var(--font-figtree), sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  text-decoration: none;
+}
+
+.accountLinkStrong {
+  color: var(--accent-purple);
+  font-weight: 700;
+}
+
+.accountLink:hover {
+  text-decoration: underline;
+}
+
+.accountPlaceholder {
+  width: 44px;
+  height: 44px;
+}
+
 .searchButton:focus-visible,
 .uploadButton:focus-visible,
-.profileLink:focus-visible {
+.profileLink:focus-visible,
+.accountLink:focus-visible {
   outline: 2px solid var(--accent-purple);
   outline-offset: 2px;
 }

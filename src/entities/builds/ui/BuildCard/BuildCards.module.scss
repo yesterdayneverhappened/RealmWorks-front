@@ -1,9 +1,14 @@
 .cardLink {
   display: block;
 
+  width: 100%;
+  margin-bottom: 24px;
+
   color: inherit;
   text-decoration: none;
   border-radius: 8px;
+
+  break-inside: avoid;
 }
 
 .cardLink:focus-visible {
@@ -18,7 +23,7 @@
   flex-direction: column;
 
   width: 100%;
-  height: 100%;
+  height: auto;
   overflow: hidden;
 
   background: var(--white);
@@ -63,7 +68,26 @@
 }
 
 .previewImage {
-  object-fit: cover;
+  display: block;
+
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+}
+
+.previewFilled {
+  height: auto;
+  padding: 0;
+}
+
+.previewFilled::before {
+  display: none;
+}
+
+.previewFilled .previewLabel {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
 }
 
 .previewLabel {

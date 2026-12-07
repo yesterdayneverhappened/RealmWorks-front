@@ -1,8 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { LogoMark } from "@/shared/ui/LogoMark";
+import { PageBackdrop } from "@/shared/ui/PageBackdrop";
 import { authLabels } from "../../constants/authLabels";
-import AuthBackground from "../AuthBackground/AuthBackground";
 import styles from "./AuthLayout.module.scss";
 
 interface AuthLayoutProps {
@@ -21,59 +19,22 @@ const AuthLayout = ({
   children,
 }: AuthLayoutProps) => {
   return (
-    <div className={styles.root}>
-      <AuthBackground />
+    <PageBackdrop>
+      <main className={styles.main}>
+        <header className={styles.welcome}>
+          <span className={styles.eyebrow}>{eyebrow}</span>
+          <h1 className={styles.title}>{title}</h1>
+          <p className={styles.subtitle}>{subtitle}</p>
+        </header>
 
-      <main className={styles.content}>
-        <section className={styles.brand}>
-          <Link
-            href="/"
-            className={styles.logo}
-            aria-label={authLabels.brand.homeAriaLabel}
-          >
-            <LogoMark />
-            <span>{authLabels.brand.logo}</span>
-          </Link>
-
-          <span className={styles.brandEyebrow}>{authLabels.brand.eyebrow}</span>
-          <h1 className={styles.brandTitle}>{authLabels.brand.title}</h1>
-          <p className={styles.brandDescription}>
-            {authLabels.brand.description}
-          </p>
-
-          <ul className={styles.highlights}>
-            {authLabels.brand.highlights.map((highlight) => (
-              <li key={highlight}>{highlight}</li>
-            ))}
-          </ul>
-
-          <dl className={styles.stats}>
-            {authLabels.brand.stats.map((stat) => (
-              <div key={stat.label} className={styles.stat}>
-                <dt className={styles.statValue}>{stat.value}</dt>
-                <dd className={styles.statLabel}>{stat.label}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <section className={styles.panel}>
-          <header className={styles.panelHeader}>
-            <span className={styles.panelEyebrow}>{eyebrow}</span>
-            <h2 className={styles.panelTitle}>{title}</h2>
-            <p className={styles.panelSubtitle}>{subtitle}</p>
-          </header>
-
+        <section className={styles.card}>
           {children}
-
-          <p className={styles.panelFooter}>{footer}</p>
-
-          <Link href="/" className={styles.backLink}>
-            {authLabels.brand.backLink}
-          </Link>
+          <p className={styles.footer}>{footer}</p>
         </section>
+
+        <p className={styles.copyright}>{authLabels.brand.copyright}</p>
       </main>
-    </div>
+    </PageBackdrop>
   );
 };
 

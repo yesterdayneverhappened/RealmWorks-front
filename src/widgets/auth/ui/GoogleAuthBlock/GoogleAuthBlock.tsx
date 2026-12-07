@@ -30,8 +30,6 @@ const GoogleAuthBlock = ({ label }: GoogleAuthBlockProps) => {
         <span>{isRedirecting ? authLabels.google.redirecting : label}</span>
       </button>
 
-      <p className={styles.hint}>{authLabels.google.hint}</p>
-
       <div className={styles.divider}>
         <span>{authLabels.google.divider}</span>
       </div>

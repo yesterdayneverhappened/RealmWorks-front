@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import TagsList from "@/entities/tags/ui/TagsList/TagsList";
 import UserInline from "@/entities/users/ui/UserInline/UserInline";
 import { formatCount } from "@/shared/lib/format-count";
@@ -23,19 +26,28 @@ const previewToneClass: Record<BuildPreviewTone, string> = {
 };
 
 const BuildCard = ({ build }: BuildCardProps) => {
+  const [imageFailed, setImageFailed] = useState(false);
+  const imageUrl = imageFailed ? null : build.imageUrl;
+
   return (
     <Link href={`/builds/${build.id}`} className={styles.cardLink}>
       <article className={styles.card}>
         <div
-          className={`${styles.preview} ${previewToneClass[build.previewTone]}`}
+          className={`${styles.preview} ${previewToneClass[build.previewTone]} ${
+            imageUrl ? styles.previewFilled : ""
+          }`}
         >
-          {build.imageUrl ? (
+          {imageUrl ? (
             <Image
-              src={build.imageUrl}
+              src={imageUrl}
               alt={build.title}
-              fill
+              width={1200}
+              height={900}
+              unoptimized
               sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 432px"
               className={styles.previewImage}
+              style={{ width: "100%", height: "auto", aspectRatio: "auto" }}
+              onError={() => setImageFailed(true)}
             />
           ) : null}
 

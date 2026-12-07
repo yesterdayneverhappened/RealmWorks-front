@@ -1,17 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import type { Category } from "@/entities/categories/types/category";
 import { uploadBuildLabels } from "../../constants/uploadBuildLabels";
 import styles from "../UploadBuild/UploadBuild.module.scss";
+
+const DESCRIPTION_MAX_LENGTH = 228;
 
 interface BuildDetailsCardProps {
   title: string;
   description: string;
-  selectedCategory: string;
+  categories: Category[];
+  selectedCategoryId: string | null;
   selectedTags: string[];
   onTitleChange: (title: string) => void;
   onDescriptionChange: (description: string) => void;
-  onCategoryChange: (category: string) => void;
+  onCategoryChange: (categoryId: string) => void;
   onTagToggle: (tag: string) => void;
   onTagsAdd: (tags: string[]) => void;
 }
@@ -23,7 +27,8 @@ function tagName(value: string) {
 const BuildDetailsCard = ({
   title,
   description,
-  selectedCategory,
+  categories,
+  selectedCategoryId,
   selectedTags,
   onTitleChange,
   onDescriptionChange,
@@ -77,6 +82,7 @@ const BuildDetailsCard = ({
         <textarea
           className={`${styles.input} ${styles.textarea}`}
           value={description}
+          maxLength={DESCRIPTION_MAX_LENGTH}
           placeholder={uploadBuildLabels.fields.descriptionPlaceholder}
           onChange={(event) => onDescriptionChange(event.target.value)}
         />
@@ -87,20 +93,20 @@ const BuildDetailsCard = ({
           {uploadBuildLabels.fields.category}
         </span>
         <div className={styles.categoryGrid}>
-          {uploadBuildLabels.categories.map((category) => {
-            const isActive = selectedCategory === category;
+          {categories.map((category) => {
+            const isActive = selectedCategoryId === category.id;
 
             return (
               <button
-                key={category}
+                key={category.id}
                 type="button"
                 aria-pressed={isActive}
                 className={`${styles.categoryChip} ${
                   isActive ? styles.categoryChipActive : ""
                 }`}
-                onClick={() => onCategoryChange(category)}
+                onClick={() => onCategoryChange(category.id)}
               >
-                {category}
+                {category.name}
               </button>
             );
           })}

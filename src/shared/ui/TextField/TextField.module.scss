@@ -11,7 +11,7 @@
   font-family: var(--font-figtree), sans-serif;
   font-size: 14px;
   font-weight: 700;
-  line-height: 17px;
+  line-height: 20px;
 }
 
 .control {
@@ -20,14 +20,14 @@
   display: flex;
   align-items: center;
 
-  min-height: 50px;
-  padding: 0 14px;
-  gap: 10px;
+  min-height: 51px;
+  padding: 14px 16px;
+  gap: 12px;
 
   color: var(--secondary-text-color);
-  background: rgba(255, 255, 255, 0.75);
+  background: var(--page-bg-color);
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: 4px;
 
   transition:
     border-color 0.2s ease,
@@ -66,8 +66,8 @@
 
   font-family: var(--font-figtree), sans-serif;
   font-size: 15px;
-  font-weight: 500;
-  line-height: 18px;
+  font-weight: 400;
+  line-height: 21px;
 }
 
 .input::placeholder {
@@ -105,9 +105,9 @@
 .hint,
 .error {
   font-family: var(--font-figtree), sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 16px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
 }
 
 .hint {

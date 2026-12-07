@@ -1,6 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { isAxiosError } from "axios";
+import { useRouter } from "next/navigation";
+import { type FormEvent, useEffect, useState } from "react";
+import { createBuild } from "@/entities/builds/api/create-build";
+import { getCategories } from "@/entities/categories/api/get-categories";
+import type { Category } from "@/entities/categories/types/category";
+import { uploadImage, uploadSchematic } from "@/entities/files/api/upload-file";
+import { useAuth } from "@/entities/users/model/AuthProvider";
+import { getErrorMessage } from "@/shared/api/get-error-message";
+import { revalidateHomeFeed } from "../../actions/revalidate-home";
 import { uploadBuildLabels } from "../../constants/uploadBuildLabels";
 import { type UploadPhoto, uploadFileKey } from "../../types";
 import BuildDetailsCard from "../BuildDetailsCard/BuildDetailsCard";
@@ -13,15 +22,23 @@ import UploadFormActions from "../UploadFormActions/UploadFormActions";
 import styles from "./UploadBuild.module.scss";
 
 const UploadBuild = () => {
+  const router = useRouter();
+  const { user } = useAuth();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState(
-    uploadBuildLabels.selectedCategory,
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
+    null,
   );
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [photos, setPhotos] = useState<UploadPhoto[]>([]);
   const [schematic, setSchematic] = useState<File | null>(null);
+  const [isPublishing, setIsPublishing] = useState(false);
+  const [error, setError] = useState("");
   const { checklist } = uploadBuildLabels;
+  const selectedCategory =
+    categories.find((category) => category.id === selectedCategoryId)?.name ??
+    "";
   const checklistItems = [
     { id: "photo", label: checklist.photo, done: photos.length > 0 },
     {
@@ -32,10 +49,36 @@ const UploadBuild = () => {
     {
       id: "category",
       label: checklist.category,
-      done: selectedCategory.trim().length > 0,
+      done: selectedCategoryId !== null,
     },
     { id: "schematic", label: checklist.schematic, done: schematic !== null },
   ];
+  const canPublish = checklistItems.every((item) => item.done);
+
+  useEffect(() => {
+    let active = true;
+
+    getCategories()
+      .then((items) => {
+        if (!active) {
+          return;
+        }
+
+        setCategories(items);
+        setSelectedCategoryId((current) => current ?? items[0]?.id ?? null);
+      })
+      .catch((requestError: unknown) => {
+        if (active) {
+          setError(
+            getErrorMessage(requestError, uploadBuildLabels.errors.publish),
+          );
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const toggleTag = (tag: string) => {
     setSelectedTags((current) =>
@@ -89,34 +132,84 @@ const UploadBuild = () => {
     });
   };
 
+  const publishBuild = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (isPublishing) {
+      return;
+    }
+
+    if (!canPublish || !selectedCategoryId || !schematic) {
+      setError(uploadBuildLabels.errors.incomplete);
+      return;
+    }
+
+    setIsPublishing(true);
+    setError("");
+
+    try {
+      const [photoKeys, schematicKey] = await Promise.all([
+        Promise.all(photos.map((photo) => uploadImage(photo.file))),
+        uploadSchematic(schematic),
+      ]);
+
+      await createBuild({
+        title: title.trim(),
+        description: description.trim(),
+        photos: photoKeys,
+        schematicUrl: schematicKey,
+        categoryId: selectedCategoryId,
+        tags: selectedTags,
+        status: "PUBLISHED",
+      });
+
+      await revalidateHomeFeed();
+      router.push("/");
+      router.refresh();
+    } catch (requestError) {
+      if (isAxiosError(requestError) && requestError.response?.status === 401) {
+        setError(uploadBuildLabels.errors.auth);
+        return;
+      }
+
+      setError(getErrorMessage(requestError, uploadBuildLabels.errors.publish));
+    } finally {
+      setIsPublishing(false);
+    }
+  };
+
   return (
     <main className={styles.page}>
       <UploadBuildHero />
 
       <div className={styles.layout}>
-        <form
-          className={styles.form}
-          onSubmit={(event) => event.preventDefault()}
-        >
+        <form className={styles.form} onSubmit={publishBuild}>
           <BuildDetailsCard
             title={title}
             description={description}
-            selectedCategory={selectedCategory}
+            categories={categories}
+            selectedCategoryId={selectedCategoryId}
             selectedTags={selectedTags}
             onTitleChange={setTitle}
             onDescriptionChange={setDescription}
-            onCategoryChange={setSelectedCategory}
+            onCategoryChange={setSelectedCategoryId}
             onTagToggle={toggleTag}
             onTagsAdd={addTags}
           />
           <PhotosUploadCard photos={photos} onPhotosChange={changePhotos} />
           <SchematicUploadCard file={schematic} onFileChange={setSchematic} />
-          <UploadFormActions />
+          {error ? (
+            <p className={styles.formError} role="alert">
+              {error}
+            </p>
+          ) : null}
+          <UploadFormActions isPublishing={isPublishing} />
         </form>
 
         <aside className={styles.sidebar}>
           <BuildPreviewCard
             title={title}
+            authorName={user?.name ?? ""}
             selectedCategory={selectedCategory}
             selectedTags={selectedTags}
             photos={photos}

@@ -1,15 +1,14 @@
+"use client";
+
 import Link from "next/link";
-import { currentUser } from "@/entities/users/constants/mockUsers";
+import { usePathname } from "next/navigation";
+import { useAuth } from "@/entities/users/model/AuthProvider";
 import UserAvatar from "@/entities/users/ui/UserAvatar/UserAvatar";
 import { LogoMark } from "@/shared/ui/LogoMark";
 import { headerLabels } from "../../constants/headerLabels";
 import styles from "./Header.module.scss";
 
 type HeaderNavItem = "explore" | "categories";
-
-interface HeaderProps {
-  activeItem?: HeaderNavItem;
-}
 
 const navItems: { label: string; href: string; value: HeaderNavItem }[] = [
   { label: headerLabels.nav.explore, href: "/", value: "explore" },
@@ -79,7 +78,29 @@ const UploadIcon = () => (
   </svg>
 );
 
-const Header = ({ activeItem }: HeaderProps) => {
+function avatarSrc(url: string | null | undefined) {
+  if (!url) {
+    return null;
+  }
+
+  if (url.startsWith("http://") || url.startsWith("https://")) {
+    return url;
+  }
+
+  return null;
+}
+
+const Header = () => {
+  const pathname = usePathname();
+  const { user, status } = useAuth();
+  const activeItem: HeaderNavItem | undefined = pathname.startsWith(
+    "/categories",
+  )
+    ? "categories"
+    : pathname === "/" || pathname.startsWith("/builds")
+      ? "explore"
+      : undefined;
+
   return (
     <header className={styles.header}>
       <Link
@@ -115,25 +136,41 @@ const Header = ({ activeItem }: HeaderProps) => {
           <SearchIcon />
         </Link>
 
-        <Link href="/upload" className={styles.uploadButton}>
-          <UploadIcon />
-          <span>{headerLabels.upload}</span>
-        </Link>
-
-        <Link
-          href="/profile"
-          className={styles.profileLink}
-          aria-label={headerLabels.profileAriaLabel}
-        >
-          <UserAvatar
-            name={currentUser.name}
-            avatarUrl={currentUser.avatarUrl}
-            tone={currentUser.avatarTone}
-            size="lg"
-            border="soft"
-            alt=""
-          />
-        </Link>
+        {status === "authenticated" && user ? (
+          <div className={styles.account}>
+            <Link href="/upload" className={styles.uploadButton}>
+              <UploadIcon />
+              <span>{headerLabels.upload}</span>
+            </Link>
+            <Link
+              href="/profile"
+              className={styles.profileLink}
+              aria-label={headerLabels.profileAriaLabel}
+            >
+              <UserAvatar
+                name={user.name}
+                avatarUrl={avatarSrc(user.avatarUrl)}
+                size="lg"
+                border="soft"
+                alt=""
+              />
+            </Link>
+          </div>
+        ) : status === "anonymous" ? (
+          <div className={styles.account}>
+            <Link href="/login" className={styles.accountLink}>
+              {headerLabels.login}
+            </Link>
+            <Link
+              href="/register"
+              className={`${styles.accountLink} ${styles.accountLinkStrong}`}
+            >
+              {headerLabels.register}
+            </Link>
+          </div>
+        ) : (
+          <span className={styles.accountPlaceholder} aria-hidden="true" />
+        )}
       </div>
     </header>
   );

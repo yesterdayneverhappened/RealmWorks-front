@@ -1,10 +1,12 @@
 .footer {
   display: flex;
-  grid-column: 1 / -1;
+  column-span: all;
   align-items: center;
   justify-content: center;
 
+  width: 100%;
   min-height: 1px;
+  margin-bottom: 24px;
 }
 
 .error {
