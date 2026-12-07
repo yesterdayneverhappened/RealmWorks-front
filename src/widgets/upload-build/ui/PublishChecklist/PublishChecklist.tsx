@@ -1,15 +1,37 @@
 import { uploadBuildLabels } from "../../constants/uploadBuildLabels";
 import styles from "../UploadBuild/UploadBuild.module.scss";
 
-const PublishChecklist = () => {
+export interface ChecklistItem {
+  id: string;
+  label: string;
+  done: boolean;
+}
+
+interface PublishChecklistProps {
+  items: ChecklistItem[];
+}
+
+const PublishChecklist = ({ items }: PublishChecklistProps) => {
+  const doneCount = items.filter((item) => item.done).length;
+
   return (
     <section className={styles.checklistCard}>
-      <h2 className={styles.sectionTitle}>
-        {uploadBuildLabels.publishChecklistTitle}
-      </h2>
+      <div className={styles.checklistHeading}>
+        <h2 className={styles.sectionTitle}>
+          {uploadBuildLabels.publishChecklistTitle}
+        </h2>
+        <span className={styles.checklistCount}>
+          {doneCount}/{items.length}
+        </span>
+      </div>
       <ul className={styles.checklist}>
-        {uploadBuildLabels.checklist.map((item) => (
-          <li key={item}>{item}</li>
+        {items.map((item) => (
+          <li
+            key={item.id}
+            className={item.done ? styles.checklistDone : undefined}
+          >
+            {item.label}
+          </li>
         ))}
       </ul>
     </section>

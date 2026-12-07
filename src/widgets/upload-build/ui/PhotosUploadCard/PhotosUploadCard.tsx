@@ -1,8 +1,31 @@
+import Image from "next/image";
 import { uploadBuildLabels } from "../../constants/uploadBuildLabels";
+import type { UploadPhoto } from "../../types";
+import FileDropzone from "../FileDropzone/FileDropzone";
 import UploadIcon from "../icons/UploadIcon";
 import styles from "../UploadBuild/UploadBuild.module.scss";
 
-const PhotosUploadCard = () => {
+const PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const PHOTO_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp"]);
+const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
+
+function extensionOf(file: File) {
+  return file.name.split(".").pop()?.toLowerCase() ?? "";
+}
+
+function isPhoto(file: File) {
+  const typeMatches =
+    PHOTO_TYPES.has(file.type) || PHOTO_EXTENSIONS.has(extensionOf(file));
+
+  return typeMatches && file.size <= PHOTO_MAX_BYTES;
+}
+
+interface PhotosUploadCardProps {
+  photos: UploadPhoto[];
+  onPhotosChange: (files: File[]) => void;
+}
+
+const PhotosUploadCard = ({ photos, onPhotosChange }: PhotosUploadCardProps) => {
   return (
     <section className={styles.card}>
       <div className={styles.sectionHeading}>
@@ -12,16 +35,55 @@ const PhotosUploadCard = () => {
         </p>
       </div>
 
-      <label className={styles.dropzone}>
-        <UploadIcon />
-        <span className={styles.dropzoneTitle}>
-          {uploadBuildLabels.uploadPhotos}
-        </span>
-        <span className={styles.dropzoneHint}>
-          {uploadBuildLabels.coverHint}
-        </span>
-        <input className={styles.fileInput} type="file" multiple />
-      </label>
+      <FileDropzone
+        title={uploadBuildLabels.uploadPhotos}
+        hint={uploadBuildLabels.coverHint}
+        accept="image/png,image/jpeg,image/webp"
+        multiple
+        icon={<UploadIcon />}
+        rejectMessage={uploadBuildLabels.photoReject}
+        removeLabel={uploadBuildLabels.removeFile}
+        isAccepted={isPhoto}
+        files={photos.map((photo) => photo.file)}
+        onFilesChange={onPhotosChange}
+        showList={false}
+        className={photos.length > 0 ? styles.dropzoneCompact : ""}
+      />
+
+      {photos.length > 0 && (
+        <ul className={styles.photoGrid}>
+          {photos.map((photo, index) => (
+            <li key={photo.id} className={styles.photoTile}>
+              <Image
+                src={photo.url}
+                alt={photo.file.name}
+                fill
+                unoptimized
+                sizes="240px"
+              />
+              {index === 0 && (
+                <span className={styles.photoCover}>
+                  {uploadBuildLabels.coverBadge}
+                </span>
+              )}
+              <button
+                type="button"
+                className={styles.photoRemove}
+                aria-label={`${uploadBuildLabels.removeFile} ${photo.file.name}`}
+                onClick={() =>
+                  onPhotosChange(
+                    photos
+                      .filter((item) => item.id !== photo.id)
+                      .map((item) => item.file),
+                  )
+                }
+              >
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 };

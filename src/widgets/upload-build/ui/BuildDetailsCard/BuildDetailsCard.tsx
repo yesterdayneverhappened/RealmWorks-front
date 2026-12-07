@@ -1,19 +1,55 @@
+"use client";
+
+import { useState } from "react";
 import { uploadBuildLabels } from "../../constants/uploadBuildLabels";
 import styles from "../UploadBuild/UploadBuild.module.scss";
 
 interface BuildDetailsCardProps {
+  title: string;
+  description: string;
   selectedCategory: string;
   selectedTags: string[];
+  onTitleChange: (title: string) => void;
+  onDescriptionChange: (description: string) => void;
   onCategoryChange: (category: string) => void;
   onTagToggle: (tag: string) => void;
+  onTagsAdd: (tags: string[]) => void;
+}
+
+function tagName(value: string) {
+  return value.trim().replace(/^#/, "");
 }
 
 const BuildDetailsCard = ({
+  title,
+  description,
   selectedCategory,
   selectedTags,
+  onTitleChange,
+  onDescriptionChange,
   onCategoryChange,
   onTagToggle,
+  onTagsAdd,
 }: BuildDetailsCardProps) => {
+  const [tagDraft, setTagDraft] = useState("");
+  const customTags = selectedTags.filter(
+    (tag) => !uploadBuildLabels.suggestedTags.includes(tag),
+  );
+
+  const commitDraft = (raw: string) => {
+    const tags = raw
+      .split(",")
+      .map(tagName)
+      .filter((tag) => tag.length > 0);
+
+    if (tags.length === 0) {
+      return;
+    }
+
+    onTagsAdd(tags);
+    setTagDraft("");
+  };
+
   return (
     <section className={styles.card}>
       <div className={styles.sectionHeading}>
@@ -28,7 +64,9 @@ const BuildDetailsCard = ({
         <input
           className={styles.input}
           type="text"
+          value={title}
           placeholder={uploadBuildLabels.fields.titlePlaceholder}
+          onChange={(event) => onTitleChange(event.target.value)}
         />
       </label>
 
@@ -38,7 +76,9 @@ const BuildDetailsCard = ({
         </span>
         <textarea
           className={`${styles.input} ${styles.textarea}`}
+          value={description}
           placeholder={uploadBuildLabels.fields.descriptionPlaceholder}
+          onChange={(event) => onDescriptionChange(event.target.value)}
         />
       </label>
 
@@ -75,7 +115,26 @@ const BuildDetailsCard = ({
           id="build-tags"
           className={styles.input}
           type="text"
+          value={tagDraft}
           placeholder={uploadBuildLabels.fields.tagsPlaceholder}
+          onChange={(event) => {
+            const { value } = event.target;
+
+            if (value.includes(",")) {
+              commitDraft(value);
+              return;
+            }
+
+            setTagDraft(value);
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter") {
+              return;
+            }
+
+            event.preventDefault();
+            commitDraft(tagDraft);
+          }}
         />
         <div className={styles.tagSuggestions}>
           {uploadBuildLabels.suggestedTags.map((tag) => {
@@ -95,6 +154,17 @@ const BuildDetailsCard = ({
               </button>
             );
           })}
+          {customTags.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              aria-pressed
+              className={`${styles.tagChip} ${styles.tagChipActive}`}
+              onClick={() => onTagToggle(tag)}
+            >
+              #{tag}
+            </button>
+          ))}
         </div>
       </div>
     </section>

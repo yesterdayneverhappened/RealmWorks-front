@@ -20,6 +20,11 @@ export const uploadBuildLabels = {
   saveDraft: "Save Draft",
   coverHint: "PNG, JPG, or WEBP up to 10MB",
   schematicHint: ".schem, .schematic, or .litematic",
+  photoReject: "Some files were skipped. Use PNG, JPG, or WEBP up to 10MB.",
+  schematicReject:
+    "That file was skipped. Use .schem, .schematic, or .litematic.",
+  removeFile: "Remove",
+  coverBadge: "Cover",
   fields: {
     title: "Title",
     titlePlaceholder: "Zephyr Cloud Castle & Gardens",
@@ -42,12 +47,12 @@ export const uploadBuildLabels = {
   ],
   selectedCategory: "Castles",
   suggestedTags: ["Fantasy", "Sky", "MegaBuild", "SurvivalFriendly"],
-  checklist: [
-    "At least one photo",
-    "Clear title and description",
-    "Category selected",
-    "Schematic file attached",
-  ],
+  checklist: {
+    photo: "At least one photo",
+    details: "Clear title and description",
+    category: "Category selected",
+    schematic: "Schematic file attached",
+  },
   preview: {
     title: "Zephyr Cloud Castle & Gardens",
     author: "BuilderBlock",

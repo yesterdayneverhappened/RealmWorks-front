@@ -1,20 +1,28 @@
+import Image from "next/image";
 import CommentIcon from "@/entities/builds/ui/icons/CommentIcon";
 import DownloadIcon from "@/entities/builds/ui/icons/DownloadIcon";
 import HeartIcon from "@/entities/builds/ui/icons/HeartIcon";
 import UserInline from "@/entities/users/ui/UserInline/UserInline";
 import { uploadBuildLabels } from "../../constants/uploadBuildLabels";
+import type { UploadPhoto } from "../../types";
 import styles from "../UploadBuild/UploadBuild.module.scss";
 
 interface BuildPreviewCardProps {
+  title: string;
   selectedCategory: string;
   selectedTags: string[];
+  photos: UploadPhoto[];
 }
 
 const BuildPreviewCard = ({
+  title,
   selectedCategory,
   selectedTags,
+  photos,
 }: BuildPreviewCardProps) => {
   const { preview } = uploadBuildLabels;
+  const displayTitle = title.trim();
+  const cover = photos[0];
 
   return (
     <section className={styles.previewCard}>
@@ -27,13 +35,50 @@ const BuildPreviewCard = ({
         </span>
       </div>
 
-      <div className={styles.previewImage}>
+      <div
+        className={`${styles.previewImage} ${
+          cover ? styles.previewImageFilled : ""
+        }`}
+      >
+        {cover ? (
+          <Image
+            src={cover.url}
+            alt={displayTitle || uploadBuildLabels.fields.titlePlaceholder}
+            fill
+            unoptimized
+            sizes="380px"
+            className={styles.previewPhoto}
+          />
+        ) : null}
         <span>{selectedCategory}</span>
       </div>
 
+      {photos.length > 1 && (
+        <ul className={styles.previewStrip}>
+          {photos.map((photo, index) => (
+            <li key={photo.id}>
+              <Image
+                src={photo.url}
+                alt=""
+                width={56}
+                height={42}
+                unoptimized
+                className={index === 0 ? styles.previewStripActive : ""}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+
       <div className={styles.previewBody}>
         <div className={styles.previewMeta}>
-          <h3 className={styles.previewName}>{preview.title}</h3>
+          <h3
+            className={`${styles.previewName} ${
+              displayTitle ? "" : styles.previewNameMuted
+            }`}
+          >
+            {displayTitle || uploadBuildLabels.fields.titlePlaceholder}
+          </h3>
 
           <span className={styles.previewLikes}>
             <span className={styles.previewLikeIcon}>
