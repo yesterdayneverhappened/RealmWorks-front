@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import { parseBuildSort } from "@/entities/builds/lib/parse-build-sort";
 import { PageBackdrop } from "@/shared/ui/PageBackdrop";
 import { BuildsFeed } from "@/widgets/builds-feed";
+import BuildsFeedSkeleton from "@/widgets/builds-feed/ui/BuildsFeedSkeleton/BuildsFeedSkeleton";
 import { FilterSortBar } from "@/widgets/filter-sort-bar";
 import { MainBlock } from "@/widgets/main-block";
 
@@ -18,7 +20,9 @@ const Page = async ({ searchParams }: PageProps) => {
       <main>
         <MainBlock />
         <FilterSortBar search={search} sort={sort} />
-        <BuildsFeed search={search} sort={sort} />
+        <Suspense fallback={<BuildsFeedSkeleton />}>
+          <BuildsFeed search={search} sort={sort} />
+        </Suspense>
       </main>
     </PageBackdrop>
   );

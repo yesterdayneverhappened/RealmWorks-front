@@ -6,6 +6,7 @@ export interface CreateBuildPayload {
   photos: string[];
   schematicUrl: string;
   categoryId: string;
+  version: string;
   tags: string[];
   status: Extract<BuildStatus, "PUBLISHED" | "DRAFT">;
 }

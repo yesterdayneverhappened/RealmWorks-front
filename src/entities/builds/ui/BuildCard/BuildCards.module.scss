@@ -68,31 +68,67 @@
 }
 
 .previewImage {
-  display: block;
-
-  width: 100%;
-  height: auto;
-  aspect-ratio: auto;
+  object-fit: cover;
+  opacity: 0;
 }
 
-.previewFilled {
+.previewReady .previewImage {
+  opacity: 1;
+}
+
+.previewSized {
   height: auto;
   padding: 0;
 }
 
-.previewFilled::before {
+.previewSized::before {
   display: none;
 }
 
-.previewFilled .previewLabel {
+.previewSized .previewLabel {
   position: absolute;
   bottom: 16px;
   left: 16px;
 }
 
+.previewPending::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  pointer-events: none;
+
+  animation: coverShimmer 1.2s ease-in-out infinite;
+
+  content: "";
+}
+
+@keyframes coverShimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .previewPending::after {
+    animation: none;
+  }
+}
+
 .previewLabel {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 
   padding: 6px 12px;
 

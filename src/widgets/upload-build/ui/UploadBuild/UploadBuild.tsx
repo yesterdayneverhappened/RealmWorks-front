@@ -31,6 +31,7 @@ const UploadBuild = () => {
     null,
   );
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [version, setVersion] = useState("");
   const [photos, setPhotos] = useState<UploadPhoto[]>([]);
   const [schematic, setSchematic] = useState<File | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -51,6 +52,7 @@ const UploadBuild = () => {
       label: checklist.category,
       done: selectedCategoryId !== null,
     },
+    { id: "version", label: checklist.version, done: version.length > 0 },
     { id: "schematic", label: checklist.schematic, done: schematic !== null },
   ];
   const canPublish = checklistItems.every((item) => item.done);
@@ -139,7 +141,7 @@ const UploadBuild = () => {
       return;
     }
 
-    if (!canPublish || !selectedCategoryId || !schematic) {
+    if (!canPublish || !selectedCategoryId || !version || !schematic) {
       setError(uploadBuildLabels.errors.incomplete);
       return;
     }
@@ -159,6 +161,7 @@ const UploadBuild = () => {
         photos: photoKeys,
         schematicUrl: schematicKey,
         categoryId: selectedCategoryId,
+        version,
         tags: selectedTags,
         status: "PUBLISHED",
       });
@@ -189,10 +192,12 @@ const UploadBuild = () => {
             description={description}
             categories={categories}
             selectedCategoryId={selectedCategoryId}
+            version={version}
             selectedTags={selectedTags}
             onTitleChange={setTitle}
             onDescriptionChange={setDescription}
             onCategoryChange={setSelectedCategoryId}
+            onVersionChange={setVersion}
             onTagToggle={toggleTag}
             onTagsAdd={addTags}
           />
@@ -211,6 +216,7 @@ const UploadBuild = () => {
             title={title}
             authorName={user?.name ?? ""}
             selectedCategory={selectedCategory}
+            version={version}
             selectedTags={selectedTags}
             photos={photos}
           />

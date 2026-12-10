@@ -11,6 +11,7 @@ interface BuildPreviewCardProps {
   title: string;
   authorName: string;
   selectedCategory: string;
+  version: string;
   selectedTags: string[];
   photos: UploadPhoto[];
 }
@@ -19,6 +20,7 @@ const BuildPreviewCard = ({
   title,
   authorName,
   selectedCategory,
+  version,
   selectedTags,
   photos,
 }: BuildPreviewCardProps) => {
@@ -52,7 +54,9 @@ const BuildPreviewCard = ({
             className={styles.previewPhoto}
           />
         ) : null}
-        <span>{selectedCategory}</span>
+        <span>
+          {[selectedCategory, version].filter(Boolean).join(" · ")}
+        </span>
       </div>
 
       {photos.length > 1 && (

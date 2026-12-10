@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MINECRAFT_VERSIONS } from "@/entities/builds/constants/minecraft-versions";
 import type { Category } from "@/entities/categories/types/category";
 import { uploadBuildLabels } from "../../constants/uploadBuildLabels";
 import styles from "../UploadBuild/UploadBuild.module.scss";
@@ -12,10 +13,12 @@ interface BuildDetailsCardProps {
   description: string;
   categories: Category[];
   selectedCategoryId: string | null;
+  version: string;
   selectedTags: string[];
   onTitleChange: (title: string) => void;
   onDescriptionChange: (description: string) => void;
   onCategoryChange: (categoryId: string) => void;
+  onVersionChange: (version: string) => void;
   onTagToggle: (tag: string) => void;
   onTagsAdd: (tags: string[]) => void;
 }
@@ -29,10 +32,12 @@ const BuildDetailsCard = ({
   description,
   categories,
   selectedCategoryId,
+  version,
   selectedTags,
   onTitleChange,
   onDescriptionChange,
   onCategoryChange,
+  onVersionChange,
   onTagToggle,
   onTagsAdd,
 }: BuildDetailsCardProps) => {
@@ -112,6 +117,28 @@ const BuildDetailsCard = ({
           })}
         </div>
       </div>
+
+      <label className={styles.field} htmlFor="build-version">
+        <span className={styles.label}>
+          {uploadBuildLabels.fields.version}
+        </span>
+        <select
+          id="build-version"
+          className={`${styles.input} ${styles.select}`}
+          value={version}
+          required
+          onChange={(event) => onVersionChange(event.target.value)}
+        >
+          <option value="" disabled>
+            {uploadBuildLabels.fields.versionPlaceholder}
+          </option>
+          {MINECRAFT_VERSIONS.map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </select>
+      </label>
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="build-tags">

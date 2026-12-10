@@ -32,6 +32,7 @@ export interface Build {
   description: string;
   photos: string[];
   schematicUrl: string | null;
+  version: string | null;
   status: BuildStatus;
   publishedAt: string | null;
   downloads: number;
@@ -61,4 +62,5 @@ export interface BuildsQuery {
   limit?: number;
   search?: string;
   sort?: BuildSort;
+  categoryId?: string;
 }

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useMediaCover } from "@/entities/files/hooks/useMediaCover";
 import TagsList from "@/entities/tags/ui/TagsList/TagsList";
 import UserInline from "@/entities/users/ui/UserInline/UserInline";
 import { formatCount } from "@/shared/lib/format-count";
@@ -26,28 +26,31 @@ const previewToneClass: Record<BuildPreviewTone, string> = {
 };
 
 const BuildCard = ({ build }: BuildCardProps) => {
-  const [imageFailed, setImageFailed] = useState(false);
-  const imageUrl = imageFailed ? null : build.imageUrl;
+  const cover = useMediaCover(build.imageUrl);
+  const sized = cover.ratio !== null;
 
   return (
     <Link href={`/builds/${build.id}`} className={styles.cardLink}>
       <article className={styles.card}>
         <div
           className={`${styles.preview} ${previewToneClass[build.previewTone]} ${
-            imageUrl ? styles.previewFilled : ""
+            sized ? styles.previewSized : ""
+          } ${cover.showPlaceholder && cover.showImage ? styles.previewPending : ""} ${
+            cover.ready ? styles.previewReady : ""
           }`}
+          style={sized ? { aspectRatio: cover.ratio ?? undefined } : undefined}
         >
-          {imageUrl ? (
+          {cover.showImage && build.imageUrl ? (
             <Image
-              src={imageUrl}
+              src={build.imageUrl}
               alt={build.title}
-              width={1200}
-              height={900}
+              fill
               unoptimized
               sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 432px"
               className={styles.previewImage}
-              style={{ width: "100%", height: "auto", aspectRatio: "auto" }}
-              onError={() => setImageFailed(true)}
+              ref={cover.ref}
+              onLoad={cover.onLoad}
+              onError={cover.onError}
             />
           ) : null}
 

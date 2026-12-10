@@ -1,1 +1,4 @@
-export { default as BuildDetails } from "./ui/BuildDetails/BuildDetails";
+export {
+  BuildDetailsMissing,
+  default as BuildDetails,
+} from "./ui/BuildDetails/BuildDetails";

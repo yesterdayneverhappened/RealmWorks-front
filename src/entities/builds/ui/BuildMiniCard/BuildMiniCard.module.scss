@@ -42,6 +42,47 @@
   flex-shrink: 0;
 }
 
+.previewFilled::before {
+  display: none;
+}
+
+.previewImage {
+  object-fit: cover;
+  opacity: 0;
+}
+
+.previewFilled .previewImage {
+  opacity: 1;
+}
+
+.previewPending::after {
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  pointer-events: none;
+
+  animation: coverShimmer 1.2s ease-in-out infinite;
+
+  content: "";
+}
+
+@keyframes coverShimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
 .preview::before {
   position: absolute;
   inset: 0;

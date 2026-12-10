@@ -1,4 +1,4 @@
-import type { UserAvatarTone } from "@/entities/users/types/user";
+import { avatarToneFor } from "@/entities/users/lib/avatar-tone";
 import type { Build } from "../types/build";
 import type { BuildCardData, BuildPreviewTone } from "../types/build-card";
 
@@ -9,15 +9,6 @@ const PREVIEW_TONES: BuildPreviewTone[] = [
   "amber",
   "sakura",
   "stone",
-];
-
-const AVATAR_TONES: UserAvatarTone[] = [
-  "gold",
-  "emerald",
-  "creeper",
-  "steve",
-  "sakura",
-  "ocean",
 ];
 
 const FALLBACK_CATEGORY = "Build";
@@ -55,7 +46,7 @@ export function mapBuildToCard(build: Build): BuildCardData {
       id: build.user.id,
       name: build.user.name,
       avatarUrl: resolveMediaUrl(build.user.avatarUrl),
-      avatarTone: pickByHash(AVATAR_TONES, build.user.id),
+      avatarTone: avatarToneFor(build.user.id),
     },
     previewTone: pickByHash(PREVIEW_TONES, build.id),
     imageUrl: resolveMediaUrl(build.photos[0]),

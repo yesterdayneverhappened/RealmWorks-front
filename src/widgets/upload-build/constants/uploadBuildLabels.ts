@@ -6,7 +6,7 @@ export const uploadBuildLabels = {
   draftStatus: "Draft preview",
   formTitle: "Build Details",
   formDescription:
-    "These fields map to the build model: title, description, photos, schematicUrl, category, tags, and publish metadata.",
+    "These fields map to the build model: title, description, photos, schematicUrl, category, version, tags, and publish metadata.",
   mediaTitle: "Photos",
   mediaDescription:
     "Upload the main cover image first, then add extra gallery shots.",
@@ -33,13 +33,15 @@ export const uploadBuildLabels = {
     descriptionPlaceholder:
       "Tell builders what makes this project special, how it was built, and what is included...",
     category: "Category",
+    version: "Minecraft version",
+    versionPlaceholder: "Select a version",
     tags: "Tags",
     tagsPlaceholder: "Fantasy, Sky, MegaBuild",
   },
   suggestedTags: ["Fantasy", "Sky", "MegaBuild", "SurvivalFriendly"],
   errors: {
     incomplete:
-      "Add a title, description, category, photo, and schematic before publishing.",
+      "Add a title, description, category, Minecraft version, photo, and schematic before publishing.",
     auth: "Sign in to publish a build.",
     publish: "We could not publish this build. Please try again.",
   },
@@ -47,6 +49,7 @@ export const uploadBuildLabels = {
     photo: "At least one photo",
     details: "Clear title and description",
     category: "Category selected",
+    version: "Minecraft version selected",
     schematic: "Schematic file attached",
   },
   preview: {
