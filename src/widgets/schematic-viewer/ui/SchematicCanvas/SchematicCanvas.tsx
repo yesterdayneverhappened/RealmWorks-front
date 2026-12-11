@@ -44,6 +44,8 @@ interface SchematicCanvasProps {
   enableZoom?: boolean;
   resetKey?: number;
   onPick?: (paletteIndex: number | null) => void;
+  /** Touch taps on the left or right third of the canvas; the middle third still picks blocks. */
+  onEdgeTap?: (direction: -1 | 1) => void;
   className?: string;
 }
 
@@ -70,6 +72,7 @@ interface Stage {
 }
 
 const CLICK_TOLERANCE = 5;
+const TAP_DURATION = 400;
 
 function disposeTextured(stage: Stage) {
   if (!stage.textured) {
@@ -184,15 +187,21 @@ const SchematicCanvas = ({
   enableZoom = true,
   resetKey = 0,
   onPick,
+  onEdgeTap,
   className,
 }: SchematicCanvasProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Stage | null>(null);
   const onPickRef = useRef(onPick);
+  const onEdgeTapRef = useRef(onEdgeTap);
 
   useEffect(() => {
     onPickRef.current = onPick;
   }, [onPick]);
+
+  useEffect(() => {
+    onEdgeTapRef.current = onEdgeTap;
+  }, [onEdgeTap]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -269,26 +278,65 @@ const SchematicCanvas = ({
 
     const raycaster = new Raycaster();
     const pointer = new Vector2();
-    let downX = 0;
-    let downY = 0;
+    const downs = new Map<number, { x: number; y: number; time: number }>();
+    let multiTouch = false;
 
     const handlePointerDown = (event: PointerEvent) => {
-      downX = event.clientX;
-      downY = event.clientY;
+      downs.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY,
+        time: event.timeStamp,
+      });
+
+      if (downs.size > 1) {
+        multiTouch = true;
+      }
+    };
+
+    const handlePointerCancel = (event: PointerEvent) => {
+      downs.delete(event.pointerId);
+
+      if (downs.size === 0) {
+        multiTouch = false;
+      }
     };
 
     const handlePointerUp = (event: PointerEvent) => {
-      const pick = onPickRef.current;
+      const down = downs.get(event.pointerId);
+      const wasMultiTouch = multiTouch;
+      handlePointerCancel(event);
 
       if (
-        !pick ||
+        !down ||
+        wasMultiTouch ||
         event.button !== 0 ||
-        Math.hypot(event.clientX - downX, event.clientY - downY) > CLICK_TOLERANCE
+        Math.hypot(event.clientX - down.x, event.clientY - down.y) > CLICK_TOLERANCE
       ) {
         return;
       }
 
       const rect = renderer.domElement.getBoundingClientRect();
+      const edgeTap = onEdgeTapRef.current;
+
+      if (
+        edgeTap &&
+        event.pointerType === "touch" &&
+        event.timeStamp - down.time < TAP_DURATION
+      ) {
+        const x = (event.clientX - rect.left) / rect.width;
+
+        if (x < 1 / 3 || x > 2 / 3) {
+          edgeTap(x < 1 / 3 ? -1 : 1);
+          return;
+        }
+      }
+
+      const pick = onPickRef.current;
+
+      if (!pick) {
+        return;
+      }
+
       pointer.set(
         ((event.clientX - rect.left) / rect.width) * 2 - 1,
         -((event.clientY - rect.top) / rect.height) * 2 + 1,
@@ -309,10 +357,12 @@ const SchematicCanvas = ({
 
     renderer.domElement.addEventListener("pointerdown", handlePointerDown);
     renderer.domElement.addEventListener("pointerup", handlePointerUp);
+    renderer.domElement.addEventListener("pointercancel", handlePointerCancel);
 
     return () => {
       renderer.domElement.removeEventListener("pointerdown", handlePointerDown);
       renderer.domElement.removeEventListener("pointerup", handlePointerUp);
+      renderer.domElement.removeEventListener("pointercancel", handlePointerCancel);
       observer.disconnect();
       renderer.setAnimationLoop(null);
       clearBlocks(stage);
@@ -374,7 +424,8 @@ const SchematicCanvas = ({
 
     const { camera, controls, scene } = stage;
     const size = Math.max(model.width, model.height, model.length);
-    const distance = size * 1.2 + 3;
+    const portraitFit = camera.aspect < 1 ? Math.min(1 / camera.aspect, 1.8) : 1;
+    const distance = (size * 1.2 + 3) * portraitFit;
 
     camera.position.set(distance * 0.72, distance * 0.62, distance * 0.82);
     camera.near = Math.max(0.05, size / 500);

@@ -31,6 +31,17 @@ export const schematicViewerLabels = {
   replacedPrefix: "was",
   controlsHint:
     "Drag to rotate · Right-drag to pan · Scroll to zoom · Click a block to select · ↑ ↓ change layer · Ctrl+Z undo",
+  tapHint: "Tap the left or right side of the scene to change layers",
+  viewTitle: "View",
+  sections: "Viewer tools",
+  closePanel: "Close panel",
+  tabs: {
+    layers: "Layers",
+    block: "Block",
+    textures: "Textures",
+    materials: "Materials",
+    view: "View",
+  },
   undo: "Undo",
   redo: "Redo",
   undoHint: "Undo (Ctrl+Z)",

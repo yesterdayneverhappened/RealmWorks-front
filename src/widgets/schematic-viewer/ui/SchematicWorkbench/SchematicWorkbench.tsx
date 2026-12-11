@@ -40,6 +40,18 @@ interface SchematicWorkbenchProps {
 
 type LayerMode = "upTo" | "single";
 
+type Section = keyof typeof labels.tabs;
+
+const SECTIONS: Section[] = ["layers", "block", "textures", "materials", "view"];
+
+const SECTION_ICONS: Record<Section, string> = {
+  layers: "M12 3 2 8l10 5 10-5-10-5ZM2 13l10 5 10-5M2 18l10 5 10-5",
+  block: "M12 2 3 7v10l9 5 9-5V7l-9-5ZM3 7l9 5 9-5M12 12v10",
+  textures: "M4 4h16v16H4zM4 15l5-5 4 4 3-3 4 4M15 8.5h.01",
+  materials: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+  view: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z",
+};
+
 interface Material {
   name: string;
   indexes: number[];
@@ -147,7 +159,23 @@ const DownloadIcon = () => (
   </svg>
 );
 
-const TexturesPanel = () => {
+const SectionIcon = ({ section }: { section: Section }) => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d={SECTION_ICONS[section]} />
+  </svg>
+);
+
+const TexturesPanel = ({ className }: { className: string }) => {
   const { status, packs, pending, busy, error } = useResourcePacks();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -161,7 +189,7 @@ const TexturesPanel = () => {
   };
 
   return (
-    <section className={styles.panel}>
+    <section className={className}>
       <div className={styles.panelHeader}>
         <h2 className={styles.panelTitle}>{labels.texturesTitle}</h2>
         {(busy && pending.length === 0) || status === "loading" ? (
@@ -261,8 +289,15 @@ const Workbench = ({
   const [autoRotate, setAutoRotate] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [downloadOpen, setDownloadOpen] = useState(false);
+  const [section, setSection] = useState<Section | null>(null);
 
   const { hidden: hiddenNames, replacements } = history.present;
+  const panelClass = (name: Section, extra = "") =>
+    `${styles.panel} ${section === name ? styles.panelOpen : ""} ${extra}`;
+  const toggleSection = (name: Section) =>
+    setSection((current) => (current === name ? null : name));
+  const stepLayer = (direction: -1 | 1) =>
+    setLayer((current) => Math.min(topLayer, Math.max(1, current + direction)));
   const minY = layerMode === "single" ? layer - 1 : 0;
   const maxY = layer - 1;
 
@@ -459,7 +494,12 @@ const Workbench = ({
   };
 
   const pick = (paletteIndex: number | null) => {
-    select(paletteIndex === null ? null : model.palette[paletteIndex].name);
+    const name = paletteIndex === null ? null : model.palette[paletteIndex].name;
+    select(name);
+
+    if (name && name !== selected) {
+      setSection("block");
+    }
   };
 
   const toggleHidden = (name: string) => {
@@ -554,7 +594,7 @@ const Workbench = ({
           >
             <path d="M15 18l-6-6 6-6" />
           </svg>
-          {labels.backToBuild}
+          <span className={styles.backText}>{labels.backToBuild}</span>
         </Link>
 
         <div className={styles.titleGroup}>
@@ -591,7 +631,7 @@ const Workbench = ({
           </div>
           <button
             type="button"
-            className={`${styles.toolButton} ${autoRotate ? styles.toolButtonActive : ""}`}
+            className={`${styles.toolButton} ${styles.desktopOnly} ${autoRotate ? styles.toolButtonActive : ""}`}
             aria-pressed={autoRotate}
             onClick={() => setAutoRotate((current) => !current)}
           >
@@ -599,14 +639,14 @@ const Workbench = ({
           </button>
           <button
             type="button"
-            className={styles.toolButton}
+            className={`${styles.toolButton} ${styles.desktopOnly}`}
             onClick={() => setResetKey((current) => current + 1)}
           >
             {labels.resetView}
           </button>
           <button
             type="button"
-            className={`${styles.toolButton} ${styles.downloadButton}`}
+            className={`${styles.toolButton} ${styles.downloadButton} ${styles.desktopOnly}`}
             onClick={() => setDownloadOpen(true)}
           >
             <DownloadIcon />
@@ -628,12 +668,50 @@ const Workbench = ({
             autoRotate={autoRotate}
             resetKey={resetKey}
             onPick={pick}
+            onEdgeTap={stepLayer}
           />
           <p className={styles.hint}>{labels.controlsHint}</p>
+          <span className={styles.edgeHint} data-side="left" aria-hidden="true">
+            −
+          </span>
+          <span className={styles.edgeHint} data-side="right" aria-hidden="true">
+            +
+          </span>
+          <p className={styles.layerPill} aria-live="polite">
+            {labels.layerLabel} {layer} / {topLayer}
+          </p>
         </div>
 
-        <aside className={styles.sidebar}>
-          <section className={styles.panel}>
+        <aside
+          className={`${styles.sidebar} ${section ? styles.sidebarOpen : ""}`}
+          aria-label={labels.sections}
+        >
+          <div className={styles.sheetBar}>
+            <span className={styles.sheetTitle}>
+              {section ? labels.tabs[section] : ""}
+            </span>
+            <button
+              type="button"
+              className={styles.iconButton}
+              aria-label={labels.closePanel}
+              onClick={() => setSection(null)}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
+
+          <section className={panelClass("layers")}>
             <div className={styles.panelHeader}>
               <h2 className={styles.panelTitle}>{labels.layersTitle}</h2>
               <span className={styles.layerValue}>
@@ -707,9 +785,34 @@ const Workbench = ({
                 {labels.showAllLayers}
               </button>
             ) : null}
+
+            <p className={`${styles.mutedSmall} ${styles.mobileOnly}`}>
+              {labels.tapHint}
+            </p>
           </section>
 
-          <section className={styles.panel}>
+          <section className={panelClass("view", styles.mobileOnly)}>
+            <h2 className={styles.panelTitle}>{labels.viewTitle}</h2>
+            <div className={styles.viewActions}>
+              <button
+                type="button"
+                className={`${styles.toolButton} ${autoRotate ? styles.toolButtonActive : ""}`}
+                aria-pressed={autoRotate}
+                onClick={() => setAutoRotate((current) => !current)}
+              >
+                {labels.autoRotate}
+              </button>
+              <button
+                type="button"
+                className={styles.toolButton}
+                onClick={() => setResetKey((current) => current + 1)}
+              >
+                {labels.resetView}
+              </button>
+            </div>
+          </section>
+
+          <section className={panelClass("block")}>
             <h2 className={styles.panelTitle}>{labels.selectedTitle}</h2>
 
             {selectedMaterial && selected ? (
@@ -794,9 +897,9 @@ const Workbench = ({
             )}
           </section>
 
-          <TexturesPanel />
+          <TexturesPanel className={panelClass("textures")} />
 
-          <section className={`${styles.panel} ${styles.materialsPanel}`}>
+          <section className={panelClass("materials", styles.materialsPanel)}>
             <div className={styles.panelHeader}>
               <h2 className={styles.panelTitle}>{labels.materialsTitle}</h2>
               {hasChanges ? (
@@ -875,6 +978,26 @@ const Workbench = ({
           </section>
         </aside>
       </div>
+
+      <nav className={styles.dock} aria-label={labels.sections}>
+        {SECTIONS.map((name) => (
+          <button
+            key={name}
+            type="button"
+            className={`${styles.dockButton} ${section === name ? styles.dockButtonActive : ""}`}
+            aria-pressed={section === name}
+            onClick={() => toggleSection(name)}
+          >
+            <span className={styles.dockIcon}>
+              <SectionIcon section={name} />
+              {name === "block" && selected ? (
+                <span className={styles.dockDot} aria-hidden="true" />
+              ) : null}
+            </span>
+            {labels.tabs[name]}
+          </button>
+        ))}
+      </nav>
 
       <SchematicDownloadDialog
         open={downloadOpen}
