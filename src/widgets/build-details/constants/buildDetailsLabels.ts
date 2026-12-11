@@ -5,12 +5,6 @@ export const buildDetailsLabels = {
   galleryThumbnailAriaLabel: "Show photo",
   previousPhoto: "Previous photo",
   nextPhoto: "Next photo",
-  schematic: {
-    title: "Schematic viewer",
-    status: "In development",
-    description:
-      "Layer-by-layer 3D preview of the schematic is on its way. For now, download the file to explore it in your world.",
-  },
   aboutTitle: "About this Build",
   commentsTitle: "Comments",
   noComments: "No comments yet.",

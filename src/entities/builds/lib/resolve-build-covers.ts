@@ -1,7 +1,7 @@
 import type { Build } from "../types/build";
 
 function isStorageKey(key: string | undefined): key is string {
-  return Boolean(key) && !/^https?:\/\//.test(key);
+  return key !== undefined && key !== "" && !/^https?:\/\//.test(key);
 }
 
 export async function resolveBuildCovers(

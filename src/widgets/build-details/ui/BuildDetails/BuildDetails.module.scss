@@ -8,75 +8,6 @@
   gap: 40px;
 }
 
-.schematicCard {
-  box-sizing: border-box;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-
-  width: 100%;
-  min-height: 384px;
-  padding: 32px;
-  gap: 12px;
-
-  color: var(--secondary-text-color);
-  background: var(--surface-muted-color);
-  border: 1px dashed var(--surface-muted-border-color);
-  border-radius: 8px;
-  text-align: center;
-}
-
-.schematicIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 72px;
-  height: 72px;
-  margin-bottom: 4px;
-
-  background: rgba(255, 255, 255, 0.6);
-  border-radius: 8px;
-}
-
-.schematicTitle {
-  margin: 0;
-
-  color: var(--main-text-color);
-  font-family: var(--font-bricolage), sans-serif;
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 38px;
-}
-
-.schematicStatus {
-  padding: 6px 12px;
-
-  color: var(--main-text-color);
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid var(--surface-muted-border-color);
-  border-radius: 4px;
-
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 16px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.schematicDescription {
-  max-width: 460px;
-  margin: 0;
-
-  font-family: var(--font-figtree), sans-serif;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 150%;
-}
-
 .twoColumn {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 400px;
@@ -625,10 +556,6 @@
     margin-top: 0;
     gap: 32px;
   }
-
-  .schematicCard {
-    min-height: 300px;
-  }
 }
 
 @media (max-width: 700px) {
@@ -644,11 +571,6 @@
 
   .card {
     padding: 24px;
-  }
-
-  .schematicTitle {
-    font-size: 26px;
-    line-height: 31px;
   }
 
   .title {

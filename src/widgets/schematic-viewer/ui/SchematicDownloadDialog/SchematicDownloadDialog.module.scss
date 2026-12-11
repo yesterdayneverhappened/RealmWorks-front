@@ -1,0 +1,183 @@
+.dialog {
+  width: min(460px, calc(100vw - 32px));
+  padding: 0;
+
+  color: #ece8f6;
+  background: #221c2e;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+
+  font-family: var(--font-figtree), sans-serif;
+}
+
+.dialog::backdrop {
+  background: rgba(10, 8, 16, 0.6);
+  backdrop-filter: blur(2px);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+
+  padding: 24px;
+  gap: 16px;
+}
+
+.title {
+  margin: 0;
+
+  font-family: var(--font-bricolage), sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.description {
+  margin: -8px 0 0;
+
+  color: #a59cbf;
+  font-size: 14px;
+  line-height: 150%;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  gap: 8px;
+
+  border: 0;
+}
+
+.visuallyHidden {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+
+  padding: 14px;
+  gap: 12px;
+
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.optionActive,
+.optionActive:hover {
+  background: rgba(124, 58, 237, 0.18);
+  border-color: var(--main-color);
+}
+
+.optionDisabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.optionDisabled:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.radio {
+  margin: 3px 0 0;
+
+  accent-color: var(--main-color);
+}
+
+.optionText {
+  display: flex;
+  flex-direction: column;
+
+  gap: 2px;
+}
+
+.optionTitle {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.optionMeta {
+  color: #a59cbf;
+  font-size: 13px;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  color: #d6d0e8;
+  cursor: pointer;
+
+  font-size: 14px;
+}
+
+.checkbox input {
+  accent-color: var(--main-color);
+}
+
+.error {
+  margin: 0;
+
+  color: #fca5a5;
+  font-size: 13px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+
+  gap: 8px;
+}
+
+.secondaryButton,
+.primaryButton {
+  min-height: 40px;
+  padding: 0 18px;
+
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.secondaryButton {
+  color: #ece8f6;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.secondaryButton:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.primaryButton {
+  color: var(--white);
+  background: var(--main-color);
+}
+
+.primaryButton:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
