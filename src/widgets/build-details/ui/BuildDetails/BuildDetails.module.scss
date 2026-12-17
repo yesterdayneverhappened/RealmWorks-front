@@ -35,7 +35,7 @@
 
   background: var(--white);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 
 .authorCard {
@@ -63,7 +63,7 @@
 
   color: var(--accent-rose);
   background: var(--accent-rose-bg);
-  border-radius: 8px;
+  border-radius: var(--radius-xs);
 
   font-family: var(--font-figtree), sans-serif;
   font-size: 12px;
@@ -104,7 +104,7 @@
   color: var(--accent-blue);
   background: var(--accent-blue-bg);
   border: 1px solid var(--accent-blue);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 
   font-family: var(--font-figtree), sans-serif;
@@ -152,7 +152,7 @@
 
   color: var(--secondary-text-color);
   background: var(--bg-gray-color);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
 
   font-family: var(--font-figtree), sans-serif;
   font-size: 13px;
@@ -182,7 +182,7 @@
 
   background: var(--page-bg-color);
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 
   transition:
     border-color 0.15s ease,
@@ -227,7 +227,7 @@
   color: var(--main-color);
   background: var(--main-light-color);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
@@ -328,7 +328,7 @@
   gap: 16px;
 
   background: var(--bg-gray-color);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 
 .statRow {
@@ -361,7 +361,7 @@
   width: 16px;
   height: 16px;
 
-  border-radius: 50%;
+  border-radius: var(--radius-round);
 }
 
 .likesIcon {
@@ -406,7 +406,7 @@
   padding: 16px;
   gap: 10px;
 
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 
   font-family: var(--font-figtree), sans-serif;

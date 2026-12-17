@@ -19,6 +19,8 @@ interface BuildsFeedMoreProps {
   renderedIds: string[];
   search?: string;
   sort?: BuildSort;
+  categoryId?: string;
+  tags?: string;
 }
 
 function collectNewBuilds(pages: Build[][], renderedIds: string[]): Build[] {
@@ -41,6 +43,8 @@ const BuildsFeedMore = ({
   renderedIds,
   search,
   sort,
+  categoryId,
+  tags,
 }: BuildsFeedMoreProps) => {
   const [isStarted, setIsStarted] = useState(false);
   const { ref, inView } = useInView<HTMLDivElement>({ rootMargin: "400px" });
@@ -54,7 +58,14 @@ const BuildsFeedMore = ({
     isLoading,
     isFetchingNextPage,
     isError,
-  } = useInfiniteBuilds({ startPage, enabled: isStarted, search, sort });
+  } = useInfiniteBuilds({
+    startPage,
+    enabled: isStarted,
+    search,
+    sort,
+    categoryId,
+    tags,
+  });
 
   const canLoadMore = isStarted ? hasNextPage : serverHasNextPage;
 

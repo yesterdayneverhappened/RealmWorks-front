@@ -14,14 +14,25 @@ const FIRST_PAGE = 1;
 interface BuildsFeedProps {
   search?: string;
   sort?: BuildSort;
+  categoryId?: string;
+  tags?: string;
+  emptyLabel?: string;
 }
 
-const BuildsFeed = async ({ search, sort = "newest" }: BuildsFeedProps) => {
+const BuildsFeed = async ({
+  search,
+  sort = "newest",
+  categoryId,
+  tags,
+  emptyLabel = buildsFeedLabels.empty,
+}: BuildsFeedProps) => {
   const query = {
     page: FIRST_PAGE,
     limit: BUILDS_PAGE_SIZE,
     search: search || undefined,
     sort,
+    categoryId,
+    tags: tags || undefined,
   };
   const firstPage = await getBuildsOnServer(query).catch((error: unknown) => {
     console.error("Failed to load builds feed", error);
@@ -39,7 +50,7 @@ const BuildsFeed = async ({ search, sort = "newest" }: BuildsFeedProps) => {
   if (firstPage.data.length === 0) {
     return (
       <p className={styles.state}>
-        {search ? buildsFeedLabels.noResults : buildsFeedLabels.empty}
+        {search || tags ? buildsFeedLabels.noResults : emptyLabel}
       </p>
     );
   }
@@ -56,12 +67,14 @@ const BuildsFeed = async ({ search, sort = "newest" }: BuildsFeedProps) => {
       ))}
 
       <BuildsFeedMore
-        key={`${search ?? ""}:${sort}`}
+        key={`${search ?? ""}:${sort}:${categoryId ?? ""}:${tags ?? ""}`}
         startPage={FIRST_PAGE + 1}
         hasNextPage={firstPage.meta.hasNextPage}
         renderedIds={firstPage.data.map((build) => build.id)}
         search={search}
         sort={sort}
+        categoryId={categoryId}
+        tags={tags}
       />
     </section>
   );

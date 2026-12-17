@@ -48,7 +48,7 @@
 
 .block,
 .side {
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 
 .block {

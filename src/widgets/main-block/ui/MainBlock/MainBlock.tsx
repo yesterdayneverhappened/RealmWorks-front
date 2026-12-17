@@ -1,20 +1,7 @@
+import Link from "next/link";
 import { mainBlockLabels } from "../../constants/mainBlockLabels";
+import LayerPreview from "../LayerPreview/LayerPreview";
 import styles from "./MainBlock.module.scss";
-
-const cubes = [
-  styles.cubeBackLeft,
-  styles.cubeBackRight,
-  styles.cubeFrontLeft,
-  styles.cubeFrontRight,
-  styles.cubeTop,
-];
-
-const sparkles = [
-  styles.sparkleOne,
-  styles.sparkleTwo,
-  styles.sparkleThree,
-  styles.sparkleFour,
-];
 
 const MainBlock = () => {
   return (
@@ -23,19 +10,18 @@ const MainBlock = () => {
         <span className={styles.eyebrow}>{mainBlockLabels.eyebrow}</span>
         <h1 className={styles.title}>{mainBlockLabels.title}</h1>
         <p className={styles.description}>{mainBlockLabels.description}</p>
-      </div>
 
-      <div className={styles.visual} aria-hidden="true">
-        <div className={styles.stack}>
-          {cubes.map((cube) => (
-            <span key={cube} className={`${styles.cube} ${cube}`} />
-          ))}
+        <div className={styles.actions}>
+          <Link href="/upload" className={styles.primaryAction}>
+            {mainBlockLabels.actions.upload}
+          </Link>
+          <Link href="/categories" className={styles.secondaryAction}>
+            {mainBlockLabels.actions.categories}
+          </Link>
         </div>
-
-        {sparkles.map((sparkle) => (
-          <span key={sparkle} className={`${styles.sparkle} ${sparkle}`} />
-        ))}
       </div>
+
+      <LayerPreview />
     </section>
   );
 };

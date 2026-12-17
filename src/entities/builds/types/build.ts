@@ -63,4 +63,5 @@ export interface BuildsQuery {
   search?: string;
   sort?: BuildSort;
   categoryId?: string;
+  tags?: string;
 }

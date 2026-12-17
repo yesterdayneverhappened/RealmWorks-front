@@ -13,7 +13,7 @@
 
   background: var(--white);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   box-shadow: 0 8px 16px var(--card-shadow);
 }
 
@@ -29,7 +29,7 @@
 .topRow .searchBox {
   width: min(460px, 100%);
 
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .sortGroup {
@@ -74,7 +74,7 @@
   color: var(--main-text-color);
   background: var(--bg-gray-color);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 
   transition:
     background 0.15s ease,
@@ -88,8 +88,8 @@
 .sortPillActive,
 .sortPillActive:hover {
   color: var(--white);
-  background: var(--accent-rose);
-  border-color: var(--accent-rose);
+  background: var(--accent-purple);
+  border-color: var(--accent-purple);
 }
 
 .sortPill:focus-visible,
@@ -112,57 +112,27 @@
   min-height: 32px;
   padding: 8px 16px;
 
-  color: var(--chip-color);
-  background: var(--chip-bg);
-  border: 1px solid var(--chip-border, var(--chip-color));
-  border-radius: 4px;
+  color: var(--main-text-color);
+  background: var(--page-bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pill);
 
   transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease,
-    filter 0.15s ease;
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .categoryChip:hover {
-  filter: brightness(0.97);
-  transform: translateY(-1px);
-}
-
-.categoryChip0,
-.categoryChip7 {
-  --chip-color: var(--accent-rose);
-  --chip-bg: var(--accent-rose-bg);
-}
-
-.categoryChip1,
-.categoryChip5 {
-  --chip-color: var(--accent-blue);
-  --chip-bg: var(--accent-blue-bg);
-}
-
-.categoryChip2 {
-  --chip-color: var(--accent-coral);
-  --chip-bg: var(--accent-coral-bg);
-}
-
-.categoryChip3,
-.categoryChip6 {
-  --chip-color: var(--accent-cyan);
-  --chip-bg: var(--accent-cyan-bg);
-}
-
-.categoryChip4 {
-  --chip-color: var(--ink-dark-color);
-  --chip-bg: var(--accent-amber-bg);
-  --chip-border: var(--accent-amber);
+  background: var(--white);
+  border-color: var(--card-border-color);
 }
 
 .categoryChipActive,
 .categoryChipActive:hover {
-  filter: none;
-  box-shadow:
-    0 0 0 2px var(--white),
-    0 0 0 4px var(--chip-border, var(--chip-color));
+  color: var(--accent-purple);
+  background: var(--accent-purple-bg);
+  border-color: transparent;
 }
 
 @media (max-width: 1000px) {

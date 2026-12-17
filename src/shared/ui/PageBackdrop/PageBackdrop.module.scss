@@ -2,6 +2,8 @@
   position: relative;
   isolation: isolate;
 
+  display: flow-root;
+
   min-height: calc(100vh - var(--header-height));
   overflow-x: clip;
 }
@@ -18,35 +20,41 @@
 .wash {
   position: absolute;
 
-  filter: blur(55px);
+  border-radius: 46% 54% 50% 50%;
+  filter: blur(28px);
 }
 
 .washPurple {
-  top: 100px;
-  left: -180px;
+  top: 72px;
+  left: -140px;
 
-  width: 560px;
-  height: 440px;
+  width: 520px;
+  height: 420px;
 
   background: var(--wash-purple);
+  transform: rotate(-18deg);
 }
 
 .washCyan {
-  top: 620px;
-  right: -170px;
+  top: 560px;
+  right: -120px;
 
-  width: 490px;
-  height: 520px;
+  width: 460px;
+  height: 480px;
 
   background: var(--wash-cyan);
+  border-radius: 58% 42% 48% 52%;
+  transform: rotate(14deg);
 }
 
 .washPink {
-  top: 1304px;
-  left: 19%;
+  top: 1240px;
+  left: 16%;
 
-  width: 620px;
-  height: 340px;
+  width: 640px;
+  height: 360px;
 
   background: var(--wash-pink);
+  border-radius: 50% 50% 42% 58%;
+  transform: rotate(-8deg);
 }

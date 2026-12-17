@@ -25,6 +25,16 @@ export interface UserProfile extends User {
   stats: UserStat[];
 }
 
+export interface PopularCreator {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  buildsCount: number;
+  likesCount: number;
+  downloadsCount: number;
+  topCategory: { name: string; slug: string } | null;
+}
+
 export interface Creator extends User {
   handle: string;
   specialty: string;

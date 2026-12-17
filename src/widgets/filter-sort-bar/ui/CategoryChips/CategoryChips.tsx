@@ -12,14 +12,14 @@ const CategoryChips = ({ categories }: CategoryChipsProps) => {
 
   return (
     <div className={styles.categoryChips}>
-      {categories.map((category, index) => {
+      {categories.map((category) => {
         const isActive = activeCategory === category;
 
         return (
           <button
             key={category}
             type="button"
-            className={`${styles.categoryChip} ${styles[`categoryChip${index}`]} ${
+            className={`${styles.categoryChip} ${
               isActive ? styles.categoryChipActive : ""
             }`}
             aria-pressed={isActive}

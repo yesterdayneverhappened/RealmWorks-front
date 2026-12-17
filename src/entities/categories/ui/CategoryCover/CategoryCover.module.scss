@@ -1,0 +1,60 @@
+.cover {
+  position: relative;
+  isolation: isolate;
+
+  overflow: hidden;
+}
+
+.image {
+  z-index: -1;
+
+  object-fit: cover;
+  opacity: 0;
+
+  transition: opacity 0.3s ease;
+}
+
+.imageReady {
+  opacity: 1;
+}
+
+.violet {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0)),
+    linear-gradient(
+      135deg,
+      var(--accent-purple-tag-bg) 0%,
+      var(--accent-purple-light) 50%,
+      var(--accent-purple) 100%
+    );
+}
+
+.emerald {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0)),
+    linear-gradient(135deg, #bbf7d0 0%, #22c55e 52%, #166534 100%);
+}
+
+.amber {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0)),
+    linear-gradient(135deg, var(--accent-amber-bg) 0%, #f59e0b 100%);
+}
+
+.ocean {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0)),
+    linear-gradient(135deg, #dbeafe 0%, var(--accent-blue) 100%);
+}
+
+.sakura {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0)),
+    linear-gradient(135deg, #fce7f3 0%, var(--accent-rose) 100%);
+}
+
+.stone {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0)),
+    linear-gradient(135deg, #e7e5e4 0%, #78716c 100%);
+}

@@ -1,0 +1,135 @@
+.picker {
+  position: relative;
+
+  flex: 1 1 auto;
+
+  min-width: 0;
+}
+
+.field {
+  position: relative;
+}
+
+.swatch {
+  flex-shrink: 0;
+
+  width: 18px;
+  height: 18px;
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-xs);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+}
+
+.field .swatch {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.swatchEmpty {
+  background: transparent;
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.input {
+  box-sizing: border-box;
+
+  width: 100%;
+  min-height: 38px;
+  padding: 9px 12px 9px 38px;
+
+  color: #ece8f6;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-sm);
+  outline: none;
+
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.input:focus {
+  border-color: var(--main-color);
+}
+
+.input::placeholder {
+  color: #7f7699;
+}
+
+.list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 20;
+
+  box-sizing: border-box;
+  max-height: 260px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+
+  background: #1d1830;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-md);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
+
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+
+  padding: 7px 8px;
+  gap: 10px;
+
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.optionActive {
+  background: rgba(124, 58, 237, 0.28);
+}
+
+.optionText {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+}
+
+.optionName {
+  overflow: hidden;
+
+  color: #ece8f6;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionId {
+  overflow: hidden;
+
+  color: #8f86ab;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11px;
+  line-height: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty {
+  margin: 0;
+  padding: 10px 8px;
+
+  color: #8f86ab;
+  font-size: 12px;
+}

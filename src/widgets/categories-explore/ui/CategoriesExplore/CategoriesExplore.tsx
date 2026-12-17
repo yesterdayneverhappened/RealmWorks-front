@@ -1,159 +1,125 @@
 import Link from "next/link";
-import { mockBuilds } from "@/entities/builds/constants/mockBuilds";
-import { mockCreators } from "@/entities/users/constants/mockUsers";
-import UserCard from "@/entities/users/ui/UserCard/UserCard";
-import {
-  type CategoryTone,
-  categoriesExploreLabels,
-} from "../../constants/categoriesExploreLabels";
+import { getCategoriesOnServer } from "@/entities/categories/api/get-categories.server";
+import { categoryContent } from "@/entities/categories/constants/categoryLabels";
+import { resolveCategoryCover } from "@/entities/categories/lib/resolve-category-cover";
+import type { CategorySummary } from "@/entities/categories/types/category";
+import CategoryCover from "@/entities/categories/ui/CategoryCover/CategoryCover";
+import { getFileUrlOnServer } from "@/entities/files/api/get-file-url.server";
+import { categoriesExploreLabels } from "../../constants/categoriesExploreLabels";
+import PopularCreators from "../PopularCreators/PopularCreators";
 import styles from "./CategoriesExplore.module.scss";
 
-const toneClass: Record<CategoryTone, string> = {
-  violet: styles.tileViolet,
-  emerald: styles.tileEmerald,
-  amber: styles.tileAmber,
-  ocean: styles.tileOcean,
-  sakura: styles.tileSakura,
-  stone: styles.tileStone,
-};
-
-const categories = categoriesExploreLabels.categories.map((category) => {
-  const builds = mockBuilds.filter((build) => build.category === category.name);
-
-  return {
-    ...category,
-    count: builds.length,
-    tags: [...new Set(builds.flatMap((build) => build.tags))].slice(0, 3),
-  };
-});
-
-const tagCounts = new Map<string, number>();
-
-for (const build of mockBuilds) {
-  for (const tag of build.tags) {
-    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
-  }
+function byPopularity(first: CategorySummary, second: CategorySummary) {
+  return (
+    second.buildsCount - first.buildsCount ||
+    first.name.localeCompare(second.name)
+  );
 }
 
-const trendingTags = [...tagCounts.entries()]
-  .sort(
-    ([firstTag, firstCount], [secondTag, secondCount]) =>
-      secondCount - firstCount || firstTag.localeCompare(secondTag),
-  )
-  .slice(0, 10);
+const CategoriesExplore = async () => {
+  const categories = await getCategoriesOnServer().catch((error: unknown) => {
+    console.error("Failed to load categories", error);
+    return null;
+  });
 
-const statValues: Record<string, string> = {
-  builds: String(mockBuilds.length),
-  creators: String(mockCreators.length),
-  downloads: mockBuilds
-    .reduce((total, build) => total + build.downloads, 0)
-    .toLocaleString("en-US"),
-};
+  const sorted = [...(categories ?? [])].sort(byPopularity);
+  const covers = await Promise.all(
+    sorted.map((category) =>
+      resolveCategoryCover(category.coverPhoto, getFileUrlOnServer),
+    ),
+  );
 
-const CategoriesExplore = () => {
+  const stats = [
+    {
+      id: "categories",
+      label: categoriesExploreLabels.stats.categories,
+      value: sorted.length,
+    },
+    {
+      id: "builds",
+      label: categoriesExploreLabels.stats.builds,
+      value: sorted.reduce((total, category) => total + category.buildsCount, 0),
+    },
+    {
+      id: "active",
+      label: categoriesExploreLabels.stats.active,
+      value: sorted.filter((category) => category.buildsCount > 0).length,
+    },
+  ];
+
   return (
     <main className={styles.page}>
-      <section className={styles.hero}>
-        <span className={styles.eyebrow}>
-          {categoriesExploreLabels.eyebrow}
-        </span>
-        <h1 className={styles.title}>{categoriesExploreLabels.title}</h1>
-        <p className={styles.description}>
-          {categoriesExploreLabels.description}
-        </p>
-
-        <Link href="/search" className={styles.heroAction}>
-          {categoriesExploreLabels.advancedSearch}
-        </Link>
-
-        <div className={styles.stats}>
-          {categoriesExploreLabels.stats.map((stat) => (
-            <div key={stat.id} className={styles.stat}>
-              <span className={styles.statValue}>{statValues[stat.id]}</span>
-              <span className={styles.statLabel}>{stat.label}</span>
-            </div>
-          ))}
+      <header className={styles.header}>
+        <div className={styles.intro}>
+          <h1 className={styles.title}>{categoriesExploreLabels.title}</h1>
+          <p className={styles.description}>
+            {categoriesExploreLabels.description}
+          </p>
         </div>
-      </section>
 
-      <section
-        className={styles.section}
-        aria-label={categoriesExploreLabels.categoriesAriaLabel}
-      >
-        <h2 className={styles.sectionTitle}>
-          {categoriesExploreLabels.categoriesTitle}
-        </h2>
+        {categories ? (
+          <dl className={styles.stats}>
+            {stats.map((stat) => (
+              <div key={stat.id} className={styles.stat}>
+                <dt className={styles.statLabel}>{stat.label}</dt>
+                <dd className={styles.statValue}>
+                  {stat.value.toLocaleString("en-US")}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+      </header>
 
-        <div className={styles.categoriesGrid}>
-          {categories.map((category) => (
-            <Link
-              key={category.name}
-              href={`/search?category=${encodeURIComponent(category.name)}`}
-              className={styles.categoryCard}
-            >
-              <span className={`${styles.tile} ${toneClass[category.tone]}`}>
-                <span className={styles.tileCount}>
-                  {category.count} {categoriesExploreLabels.buildsSuffix}
-                </span>
-              </span>
+      <section aria-label={categoriesExploreLabels.categoriesAriaLabel}>
+        {!categories ? (
+          <p className={styles.state} role="alert">
+            {categoriesExploreLabels.loadError}
+          </p>
+        ) : sorted.length === 0 ? (
+          <p className={styles.state}>{categoriesExploreLabels.empty}</p>
+        ) : (
+          <div className={styles.grid}>
+            {sorted.map((category, index) => {
+              const content = categoryContent(category.slug);
+              const isEmpty = category.buildsCount === 0;
 
-              <span className={styles.categoryName}>{category.name}</span>
-              <span className={styles.categoryDescription}>
-                {category.description}
-              </span>
-
-              {category.tags.length > 0 ? (
-                <span className={styles.categoryTags}>
-                  {category.tags.map((tag) => (
-                    <span key={tag} className={styles.categoryTag}>
-                      #{tag}
+              return (
+                <Link
+                  key={category.id}
+                  href={`/categories/${category.slug}`}
+                  className={`${styles.card} ${isEmpty ? styles.cardEmpty : ""}`}
+                >
+                  <CategoryCover
+                    imageUrl={covers[index]}
+                    tone={content.tone}
+                    sizes="(max-width: 700px) 100vw, (max-width: 1200px) 50vw, 320px"
+                    className={styles.cover}
+                  >
+                    <span className={styles.count}>
+                      {categoriesExploreLabels.buildsCount(category.buildsCount)}
                     </span>
-                  ))}
-                </span>
-              ) : null}
+                  </CategoryCover>
 
-              <span className={styles.categoryAction}>
-                {categoriesExploreLabels.viewLabel} →
-              </span>
-            </Link>
-          ))}
-        </div>
+                  <span className={styles.body}>
+                    <span className={styles.name}>{category.name}</span>
+                    <span className={styles.cardDescription}>
+                      {content.description}
+                    </span>
+                    <span className={styles.action}>
+                      {isEmpty
+                        ? categoriesExploreLabels.emptyLabel
+                        : `${categoriesExploreLabels.viewLabel} →`}
+                    </span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </section>
 
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>
-          {categoriesExploreLabels.trendingTitle}
-        </h2>
-
-        <div className={styles.trendingTags}>
-          {trendingTags.map(([tag, count]) => (
-            <Link
-              key={tag}
-              href={`/search?tag=${encodeURIComponent(tag)}`}
-              className={styles.trendingTag}
-            >
-              #{tag}
-              <span className={styles.trendingCount}>{count}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>
-          {categoriesExploreLabels.creatorsTitle}
-        </h2>
-
-        <div className={styles.creatorsGrid}>
-          {mockCreators.slice(0, 4).map((creator) => (
-            <UserCard
-              key={creator.id}
-              creator={creator}
-              actionLabel={categoriesExploreLabels.followLabel}
-            />
-          ))}
-        </div>
-      </section>
+      <PopularCreators />
     </main>
   );
 };

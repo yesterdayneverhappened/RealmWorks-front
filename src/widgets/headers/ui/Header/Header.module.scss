@@ -69,7 +69,7 @@
   height: 3px;
 
   background: transparent;
-  border-radius: 1.5px;
+  border-radius: var(--radius-xs);
 
   content: '';
 }
@@ -112,7 +112,7 @@
   color: var(--main-text-color);
   background: var(--bg-gray-color);
   border: 0;
-  border-radius: 20px;
+  border-radius: var(--radius-round);
   cursor: pointer;
   text-decoration: none;
 }
@@ -128,7 +128,7 @@
 
   color: var(--white);
   background: var(--accent-purple);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   box-shadow: 0 12px 24px var(--accent-purple-shadow);
 
   font-family: var(--font-figtree), sans-serif;
@@ -147,7 +147,7 @@
 .profileLink {
   display: inline-flex;
 
-  border-radius: 50%;
+  border-radius: var(--radius-round);
 }
 
 .account {

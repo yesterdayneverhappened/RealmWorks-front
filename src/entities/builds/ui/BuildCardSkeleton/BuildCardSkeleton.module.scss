@@ -10,7 +10,7 @@
 
   background: var(--white);
   border: 1px solid var(--card-border-color);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 
   break-inside: avoid;
 }
@@ -59,7 +59,7 @@
 
   height: 14px;
 
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
 }
 
 .likes {

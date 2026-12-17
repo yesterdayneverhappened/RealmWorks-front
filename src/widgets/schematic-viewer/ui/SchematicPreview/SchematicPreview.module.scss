@@ -9,7 +9,7 @@
     radial-gradient(circle at 50% 35%, #ffffff 0%, transparent 70%),
     linear-gradient(180deg, var(--main-light-color) 0%, var(--surface-muted-color) 100%);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 
 .header {
@@ -29,7 +29,7 @@
 .meta {
   padding: 6px 12px;
 
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
 
   font-family: var(--font-geist-mono), monospace;
   font-size: 12px;
@@ -63,7 +63,7 @@
 
   color: var(--white);
   background: var(--main-color);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   box-shadow: 0 10px 24px var(--accent-purple-shadow);
   text-decoration: none;
 
@@ -110,7 +110,7 @@
 
   border: 2px solid var(--main-light-color);
   border-top-color: var(--main-color);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
 
   animation: spin 0.8s linear infinite;
 }

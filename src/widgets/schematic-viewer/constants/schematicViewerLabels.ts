@@ -24,13 +24,23 @@ export const schematicViewerLabels = {
   selectHint: "Click a block in the scene or in the list to select it.",
   replaceWith: "Replace with",
   replacePlaceholder: "e.g. stone_bricks",
+  replaceNoMatches: "No known block matches. Press Replace to use this name anyway.",
   replaceApply: "Replace",
   replaceReset: "Undo replace",
   resetAll: "Reset all changes",
   clearSelection: "Clear selection",
   replacedPrefix: "was",
+  changesSummary: (types: number, blocks: number) =>
+    `${types} ${types === 1 ? "block type" : "block types"} replaced · ${blocks.toLocaleString("en-US")} blocks`,
+  changesTitle: "Replaced blocks",
+  changesShow: "Highlight",
+  changesHide: "Hide highlight",
   controlsHint:
     "Drag to rotate · Right-drag to pan · Scroll to zoom · Click a block to select · ↑ ↓ change layer · Ctrl+Z undo",
+  touchControlsHint:
+    "Drag to rotate · Pinch to zoom · Two fingers to pan · Tap a block to select · Tap the sides to change layer",
+  controlsHintClose: "Hide controls hint",
+  controlsHintOpen: "Show controls hint",
   tapHint: "Tap the left or right side of the scene to change layers",
   viewTitle: "View",
   sections: "Viewer tools",

@@ -25,6 +25,8 @@ import { exportSchematic } from "@/entities/schematic/lib/export-schematic";
 import type { SchematicFile } from "@/entities/schematic/types/schematic";
 import { COMMON_BLOCKS } from "../../constants/common-blocks";
 import { schematicViewerLabels as labels } from "../../constants/schematicViewerLabels";
+import BlockPicker from "../BlockPicker/BlockPicker";
+import ControlsHint from "../ControlsHint/ControlsHint";
 import SchematicCanvas from "../SchematicCanvas/SchematicCanvas";
 import SchematicDownloadDialog, {
   type DownloadVariant,
@@ -290,8 +292,13 @@ const Workbench = ({
   const [resetKey, setResetKey] = useState(0);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const [section, setSection] = useState<Section | null>(null);
+  const [showChanges, setShowChanges] = useState(false);
 
   const { hidden: hiddenNames, replacements } = history.present;
+
+  if (showChanges && replacements.size === 0) {
+    setShowChanges(false);
+  }
   const panelClass = (name: Section, extra = "") =>
     `${styles.panel} ${section === name ? styles.panelOpen : ""} ${extra}`;
   const toggleSection = (name: Section) =>
@@ -398,12 +405,26 @@ const Workbench = ({
     return result as ReadonlyMap<number, string>;
   }, [replacements, indexesByName]);
 
-  const highlight = useMemo(
-    () =>
-      selected
-        ? (new Set(indexesByName.get(selected) ?? []) as ReadonlySet<number>)
-        : null,
-    [selected, indexesByName],
+  const highlight = useMemo(() => {
+    if (selected) {
+      return new Set(indexesByName.get(selected) ?? []) as ReadonlySet<number>;
+    }
+
+    if (showChanges && overrides.size > 0) {
+      return new Set(overrides.keys()) as ReadonlySet<number>;
+    }
+
+    return null;
+  }, [selected, showChanges, overrides, indexesByName]);
+
+  const materialCounts = useMemo(
+    () => new Map(materials.map((material) => [material.name, material.count])),
+    [materials],
+  );
+
+  const replacedBlockCount = [...replacements.keys()].reduce(
+    (total, name) => total + (materialCounts.get(name) ?? 0),
+    0,
   );
 
   const suggestions = useMemo(
@@ -428,6 +449,7 @@ const Workbench = ({
     ? materials.find((material) => material.name === selected)
     : undefined;
   const selectedOverride = selected ? replacements.get(selected) : undefined;
+  const replaceTarget = normalizeBlockName(replaceDraft);
   const hasChanges = hiddenNames.size > 0 || replacements.size > 0;
   const canUndo = history.past.length > 0;
   const canRedo = history.future.length > 0;
@@ -670,7 +692,73 @@ const Workbench = ({
             onPick={pick}
             onEdgeTap={stepLayer}
           />
-          <p className={styles.hint}>{labels.controlsHint}</p>
+          <ControlsHint />
+          {replacements.size > 0 ? (
+            <section
+              className={`${styles.changes} ${showChanges ? styles.changesActive : ""}`}
+              aria-label={labels.changesTitle}
+            >
+              <div className={styles.changesHeader}>
+                <span className={styles.changesDot} aria-hidden="true" />
+                <span className={styles.changesSummary}>
+                  {labels.changesSummary(replacements.size, replacedBlockCount)}
+                </span>
+                <button
+                  type="button"
+                  className={styles.changesAction}
+                  aria-pressed={showChanges}
+                  onClick={() => {
+                    setShowChanges((current) => !current);
+                    setSelected(null);
+                  }}
+                >
+                  {showChanges ? labels.changesHide : labels.changesShow}
+                </button>
+              </div>
+
+              <ul className={styles.changesList}>
+                {[...replacements].map(([from, to]) => (
+                  <li
+                    key={from}
+                    className={`${styles.changesItem} ${selected === from ? styles.changesItemSelected : ""}`}
+                  >
+                    <button
+                      type="button"
+                      className={styles.changesPair}
+                      title={`${prettyBlockName(from)} → ${prettyBlockName(to)}`}
+                      onClick={() => select(from)}
+                    >
+                      <span
+                        className={styles.changesSwatch}
+                        style={{ background: blockColor(from) }}
+                      />
+                      <span className={styles.changesName}>{prettyBlockName(from)}</span>
+                      <span className={styles.changesArrow} aria-hidden="true">
+                        →
+                      </span>
+                      <span
+                        className={styles.changesSwatch}
+                        style={{ background: blockColor(to) }}
+                      />
+                      <span className={styles.changesName}>{prettyBlockName(to)}</span>
+                      <span className={styles.changesCount}>
+                        {numberFormat.format(materialCounts.get(from) ?? 0)}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.changesUndo}
+                      aria-label={`${labels.replaceReset}: ${prettyBlockName(from)}`}
+                      title={labels.replaceReset}
+                      onClick={() => undoReplace(from)}
+                    >
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           <span className={styles.edgeHint} data-side="left" aria-hidden="true">
             −
           </span>
@@ -842,14 +930,41 @@ const Workbench = ({
                   <label className={styles.replaceLabel} htmlFor="replace-block">
                     {labels.replaceWith}
                   </label>
+                  {replaceTarget ? (
+                    <div className={styles.replacePreview}>
+                      <span className={styles.replacePreviewItem}>
+                        <span
+                          className={styles.swatch}
+                          style={{
+                            background: blockColor(selectedOverride ?? selected),
+                          }}
+                        />
+                        <span className={styles.replacePreviewName}>
+                          {prettyBlockName(selectedOverride ?? selected)}
+                        </span>
+                      </span>
+                      <span className={styles.replacePreviewArrow} aria-hidden="true">
+                        →
+                      </span>
+                      <span className={styles.replacePreviewItem}>
+                        <span
+                          className={styles.swatch}
+                          style={{ background: blockColor(replaceTarget) }}
+                        />
+                        <span className={styles.replacePreviewName}>
+                          {prettyBlockName(replaceTarget)}
+                        </span>
+                      </span>
+                    </div>
+                  ) : null}
                   <div className={styles.replaceRow}>
-                    <input
+                    <BlockPicker
                       id="replace-block"
-                      className={styles.input}
-                      list="block-suggestions"
                       value={replaceDraft}
+                      suggestions={suggestions}
                       placeholder={labels.replacePlaceholder}
-                      onChange={(event) => setReplaceDraft(event.target.value)}
+                      emptyLabel={labels.replaceNoMatches}
+                      onChange={setReplaceDraft}
                     />
                     <button
                       type="submit"
@@ -859,11 +974,6 @@ const Workbench = ({
                       {labels.replaceApply}
                     </button>
                   </div>
-                  <datalist id="block-suggestions">
-                    {suggestions.map((name) => (
-                      <option key={name} value={name} />
-                    ))}
-                  </datalist>
                 </form>
 
                 <div className={styles.selectedActions}>
@@ -934,7 +1044,7 @@ const Workbench = ({
                     data-material={name}
                     className={`${styles.material} ${isSelected ? styles.materialSelected : ""} ${
                       isHidden ? styles.materialHidden : ""
-                    }`}
+                    } ${override ? styles.materialReplaced : ""}`}
                   >
                     <button
                       type="button"

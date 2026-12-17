@@ -15,7 +15,7 @@
   min-height: 37px;
   padding: 10px 16px;
 
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
 
   font-family: var(--font-figtree), sans-serif;
@@ -99,7 +99,7 @@
   height: 3px;
 
   background: var(--accent-purple);
-  border-radius: 1.5px;
+  border-radius: var(--radius-xs);
 
   content: "";
 }
