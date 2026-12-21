@@ -39,8 +39,8 @@ const RegisterForm = () => {
     setError(null);
 
     try {
-      await register({ name, email, password });
-      router.push("/");
+      const { verificationId } = await register({ name, email, password });
+      router.push(`/verify-email?id=${verificationId}`);
     } catch (requestError) {
       setError(requestError);
     } finally {

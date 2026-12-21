@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { authLabels } from "../../constants/authLabels";
 import AuthLayout from "../AuthLayout/AuthLayout";
-import GoogleAuthBlock from "../GoogleAuthBlock/GoogleAuthBlock";
 import LoginForm from "../LoginForm/LoginForm";
 
 const SignIn = () => {
@@ -17,7 +16,6 @@ const SignIn = () => {
         </>
       }
     >
-      <GoogleAuthBlock label={authLabels.google.login} />
       <LoginForm />
     </AuthLayout>
   );

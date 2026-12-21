@@ -9,6 +9,7 @@ interface AuthLayoutProps {
   subtitle: string;
   footer: ReactNode;
   children: ReactNode;
+  wide?: boolean;
 }
 
 const AuthLayout = ({
@@ -17,6 +18,7 @@ const AuthLayout = ({
   subtitle,
   footer,
   children,
+  wide = false,
 }: AuthLayoutProps) => {
   return (
     <PageBackdrop>
@@ -27,7 +29,7 @@ const AuthLayout = ({
           <p className={styles.subtitle}>{subtitle}</p>
         </header>
 
-        <section className={styles.card}>
+        <section className={`${styles.card} ${wide ? styles.wide : ""}`}>
           {children}
           <p className={styles.footer}>{footer}</p>
         </section>

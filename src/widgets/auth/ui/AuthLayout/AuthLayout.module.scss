@@ -70,6 +70,10 @@
   box-shadow: 0 12px 28px rgba(124, 58, 237, 0.06);
 }
 
+.card.wide {
+  width: min(720px, 100%);
+}
+
 .footer {
   margin: 0;
 

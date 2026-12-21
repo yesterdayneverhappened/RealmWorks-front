@@ -14,11 +14,18 @@ import {
   setTokens,
   subscribeTokens,
 } from "@/shared/api/token-storage";
+import { submitVerification } from "../api/email-verification";
 import { getMe } from "../api/get-me";
 import { login } from "../api/login";
 import { logout } from "../api/logout";
 import { register } from "../api/register";
-import type { CurrentUser, LoginPayload, RegisterPayload } from "../types/auth";
+import type {
+  CurrentUser,
+  LoginPayload,
+  RegisteredUser,
+  RegisterPayload,
+  TokenPair,
+} from "../types/auth";
 
 type AuthStatus = "loading" | "authenticated" | "anonymous";
 
@@ -26,7 +33,8 @@ interface AuthContextValue {
   user: CurrentUser | null;
   status: AuthStatus;
   login: (payload: LoginPayload) => Promise<void>;
-  register: (payload: RegisterPayload) => Promise<void>;
+  register: (payload: RegisterPayload) => Promise<RegisteredUser>;
+  confirmEmail: (verificationId: string, order: string[]) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -84,7 +92,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function signIn(payload: LoginPayload) {
-    const tokens = await login(payload);
+    await startSession(await login(payload));
+  }
+
+  async function confirmEmail(verificationId: string, order: string[]) {
+    await startSession(await submitVerification(verificationId, order));
+  }
+
+  async function startSession(tokens: TokenPair) {
     setTokens(tokens.accessToken, tokens.refreshToken);
 
     try {
@@ -97,11 +112,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setStatus("anonymous");
       throw error;
     }
-  }
-
-  async function signUp(payload: RegisterPayload) {
-    await register(payload);
-    await signIn({ email: payload.email, password: payload.password });
   }
 
   async function signOut() {
@@ -127,7 +137,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         status,
         login: signIn,
-        register: signUp,
+        register,
+        confirmEmail,
         logout: signOut,
       }}
     >

@@ -4,12 +4,6 @@ export const authLabels = {
     homeAriaLabel: "RealmWorks home",
     copyright: "© 2026 RealmWorks · Built for builders, by builders",
   },
-  google: {
-    login: "Sign in with Google",
-    register: "Sign up with Google",
-    redirecting: "Redirecting to Google...",
-    divider: "or continue with email",
-  },
   login: {
     prompt: "New here?",
     promptLink: "Sign up",
@@ -36,6 +30,41 @@ export const authLabels = {
     footerText: "Already have an account?",
     footerLink: "Log in",
   },
+  verify: {
+    eyebrow: "Confirm your email",
+    title: "Put the blocks in order",
+    subtitle: (email: string) =>
+      `We emailed the correct order to ${email}. Drag the blocks so they match.`,
+    loadingSubtitle: "Loading your blocks...",
+    listLabel: "Blocks to arrange",
+    hint: "Drag the blocks into place, or press Tab and use the arrow keys.",
+    moveHandle: (name: string, position: number, total: number) =>
+      `Move ${name}, position ${position} of ${total}`,
+    moved: (name: string, position: number, total: number) =>
+      `${name} moved to position ${position} of ${total}.`,
+    submit: "Confirm email",
+    submitting: "Checking...",
+    wrongOrder: (attemptsLeft: number) =>
+      `That order doesn't match the email. ${attemptsLeft} ${
+        attemptsLeft === 1 ? "attempt" : "attempts"
+      } left.`,
+    locked:
+      "Too many wrong attempts. Send yourself a new set of blocks to try again.",
+    expired: "These blocks have expired. Send yourself a new set to try again.",
+    resend: "Email me a new set",
+    resending: "Sending...",
+    resendIn: (seconds: number) => `Email me a new set in ${seconds}s`,
+    resent: "A new set of blocks is on its way. Check your inbox.",
+    notSent: "We couldn't send the email right now. Try again in a minute.",
+    resendLimit: "You've reached today's email limit. Try again tomorrow.",
+    notFound: {
+      title: "This confirmation link is no longer valid",
+      text: "Your email may already be confirmed. Try signing in, or sign in again to get a fresh set of blocks.",
+      action: "Go to sign in",
+    },
+    footerText: "Wrong email address?",
+    footerLink: "Create a new account",
+  },
   fields: {
     name: {
       label: "Username",
@@ -55,5 +84,6 @@ export const authLabels = {
     login: "We could not sign you in. Check your email and password.",
     register: "We could not create your account. Please try again.",
     password: "Use at least 8 characters, including a number.",
+    verify: "We couldn't check the order. Please try again.",
   },
 };

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
+import { getVerificationError } from "@/entities/users/api/email-verification";
 import { useAuth } from "@/entities/users/model/AuthProvider";
 import { getErrorMessage } from "@/shared/api/get-error-message";
 import Button from "@/shared/ui/Button/Button";
@@ -27,6 +28,16 @@ const LoginForm = () => {
       await login({ email, password });
       router.push("/");
     } catch (requestError) {
+      const verification = getVerificationError(requestError);
+
+      if (
+        verification?.code === "EMAIL_NOT_VERIFIED" &&
+        verification.verificationId
+      ) {
+        router.push(`/verify-email?id=${verification.verificationId}`);
+        return;
+      }
+
       setError(requestError);
     } finally {
       setIsPending(false);
