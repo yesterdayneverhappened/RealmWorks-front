@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { BuildSort } from "@/entities/builds/types/build";
 import { categoryContent } from "@/entities/categories/constants/categoryLabels";
 import type { CategoryDetails } from "@/entities/categories/types/category";
+import { getLocale } from "@/shared/i18n/get-locale.server";
 import { formatCount } from "@/shared/lib/format-count";
 import { categoryDetailsLabels } from "../../constants/categoryDetailsLabels";
 import { categoryHref } from "../../lib/category-href";
@@ -13,22 +14,25 @@ interface CategoryHeroProps {
   tag?: string;
 }
 
-const CategoryHero = ({ category, sort, tag }: CategoryHeroProps) => {
-  const content = categoryContent(category.slug);
+const CategoryHero = async ({ category, sort, tag }: CategoryHeroProps) => {
+  const locale = await getLocale();
+  const labels = categoryDetailsLabels[locale];
+  const content = categoryContent(category.slug, locale);
+  const name = content.name ?? category.name;
   const stats = [
     {
       id: "builds",
-      label: categoryDetailsLabels.stats.builds,
+      label: labels.stats.builds,
       value: category.buildsCount,
     },
     {
       id: "creators",
-      label: categoryDetailsLabels.stats.creators,
+      label: labels.stats.creators,
       value: category.stats.creators,
     },
     {
       id: "downloads",
-      label: categoryDetailsLabels.stats.downloads,
+      label: labels.stats.downloads,
       value: category.stats.downloads,
     },
   ];
@@ -39,16 +43,16 @@ const CategoryHero = ({ category, sort, tag }: CategoryHeroProps) => {
         <div className={styles.intro}>
           <nav
             className={styles.breadcrumb}
-            aria-label={categoryDetailsLabels.breadcrumbAriaLabel}
+            aria-label={labels.breadcrumbAriaLabel}
           >
             <Link href="/categories" className={styles.breadcrumbLink}>
-              {categoryDetailsLabels.breadcrumb}
+              {labels.breadcrumb}
             </Link>
             <span aria-hidden="true">/</span>
-            <span aria-current="page">{category.name}</span>
+            <span aria-current="page">{name}</span>
           </nav>
 
-          <h1 className={styles.title}>{category.name}</h1>
+          <h1 className={styles.title}>{name}</h1>
           <p className={styles.description}>{content.description}</p>
         </div>
 
@@ -64,12 +68,12 @@ const CategoryHero = ({ category, sort, tag }: CategoryHeroProps) => {
 
       <section
         className={styles.toolbar}
-        aria-label={categoryDetailsLabels.toolbarAriaLabel}
+        aria-label={labels.toolbarAriaLabel}
       >
         {category.topTags.length > 0 ? (
           <div className={styles.group}>
             <span className={styles.groupLabel}>
-              {categoryDetailsLabels.tagsLabel}
+              {labels.tagsLabel}
             </span>
             <Link
               href={categoryHref(category.slug, { sort })}
@@ -77,7 +81,7 @@ const CategoryHero = ({ category, sort, tag }: CategoryHeroProps) => {
               className={`${styles.chip} ${tag ? "" : styles.chipActive}`}
               aria-current={tag ? undefined : "true"}
             >
-              {categoryDetailsLabels.allTags}
+              {labels.allTags}
             </Link>
             {category.topTags.map((item) => {
               const isActive = item.slug === tag;
@@ -103,9 +107,9 @@ const CategoryHero = ({ category, sort, tag }: CategoryHeroProps) => {
 
         <div className={styles.group}>
           <span className={styles.groupLabel}>
-            {categoryDetailsLabels.sortBy}
+            {labels.sortBy}
           </span>
-          {categoryDetailsLabels.sortOptions.map((option) => (
+          {labels.sortOptions.map((option) => (
             <Link
               key={option.id}
               href={categoryHref(category.slug, { sort: option.id, tag })}

@@ -1,3 +1,4 @@
+import { useLabels } from "@/shared/i18n";
 import { uploadBuildLabels } from "../../constants/uploadBuildLabels";
 import styles from "../UploadBuild/UploadBuild.module.scss";
 
@@ -6,13 +7,15 @@ interface UploadFormActionsProps {
 }
 
 const UploadFormActions = ({ isPublishing }: UploadFormActionsProps) => {
+  const labels = useLabels(uploadBuildLabels);
+
   return (
     <div className={styles.actions}>
       <button className={styles.saveButton} type="button" disabled={isPublishing}>
-        {uploadBuildLabels.saveDraft}
+        {labels.saveDraft}
       </button>
       <button className={styles.publishButton} type="submit" disabled={isPublishing}>
-        {isPublishing ? uploadBuildLabels.publishing : uploadBuildLabels.publish}
+        {isPublishing ? labels.publishing : labels.publish}
       </button>
     </div>
   );

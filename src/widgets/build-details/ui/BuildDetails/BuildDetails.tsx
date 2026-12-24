@@ -1,8 +1,10 @@
 import { formatBuildDate } from "@/entities/builds/lib/format-build-date";
 import type { BuildCardData } from "@/entities/builds/types/build-card";
 import BuildMiniCard from "@/entities/builds/ui/BuildMiniCard/BuildMiniCard";
+import { categoryName } from "@/entities/categories/constants/categoryLabels";
 import type { UserAvatarTone } from "@/entities/users/types/user";
 import UserInline from "@/entities/users/ui/UserInline/UserInline";
+import { getLabels, getLocale } from "@/shared/i18n/get-locale.server";
 import { SchematicPreview } from "@/widgets/schematic-viewer";
 import { buildDetailsLabels } from "../../constants/buildDetailsLabels";
 import type { CommentView } from "../../lib/map-comment";
@@ -39,15 +41,16 @@ interface BuildDetailsProps {
   related: BuildCardData[];
 }
 
-export function BuildDetailsMissing({
+export async function BuildDetailsMissing({
   reason,
 }: {
   reason: "missing" | "error";
 }) {
+  const labels = await getLabels(buildDetailsLabels);
   const message =
     reason === "missing"
-      ? buildDetailsLabels.missing
-      : buildDetailsLabels.loadError;
+      ? labels.missing
+      : labels.loadError;
 
   return (
     <main className={styles.page}>
@@ -58,7 +61,7 @@ export function BuildDetailsMissing({
   );
 }
 
-const BuildDetails = ({
+const BuildDetails = async ({
   build,
   comments,
   commentsTotal,
@@ -66,7 +69,9 @@ const BuildDetails = ({
   commentsLoadFailed,
   related,
 }: BuildDetailsProps) => {
-  const publishedLabel = `${buildDetailsLabels.publishedPrefix} ${formatBuildDate(build.publishedAt)}`;
+  const locale = await getLocale();
+  const labels = buildDetailsLabels[locale];
+  const publishedLabel = `${labels.publishedPrefix} ${formatBuildDate(build.publishedAt, locale)}`;
 
   return (
     <main className={styles.page}>
@@ -88,7 +93,9 @@ const BuildDetails = ({
             {build.category || build.version ? (
               <div className={styles.badges}>
                 {build.category ? (
-                  <span className={styles.category}>{build.category}</span>
+                  <span className={styles.category}>
+                    {categoryName(undefined, build.category, locale)}
+                  </span>
                 ) : null}
                 {build.version ? (
                   <span className={styles.version}>{build.version}</span>
@@ -107,14 +114,14 @@ const BuildDetails = ({
               />
 
               <button className={styles.followButton} type="button">
-                {buildDetailsLabels.followCreator}
+                {labels.followCreator}
               </button>
             </div>
           </section>
 
           <section className={`${styles.card} ${styles.aboutCard}`}>
             <h2 className={styles.sectionTitle}>
-              {buildDetailsLabels.aboutTitle}
+              {labels.aboutTitle}
             </h2>
             <p className={styles.description}>{build.description}</p>
             {build.tags.length > 0 ? (
@@ -150,14 +157,14 @@ const BuildDetails = ({
       {related.length > 0 ? (
         <section className={styles.relatedSection}>
           <h2 className={styles.relatedTitle}>
-            {buildDetailsLabels.relatedTitle}
+            {labels.relatedTitle}
           </h2>
           <div className={styles.relatedGrid}>
             {related.map((item) => (
               <BuildMiniCard
                 key={item.id}
                 build={item}
-                authorPrefix={buildDetailsLabels.relatedAuthorPrefix}
+                authorPrefix={labels.relatedAuthorPrefix}
               />
             ))}
           </div>

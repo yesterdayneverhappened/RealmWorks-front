@@ -3,7 +3,11 @@ import CommentIcon from "@/entities/builds/ui/icons/CommentIcon";
 import DownloadIcon from "@/entities/builds/ui/icons/DownloadIcon";
 import HeartIcon from "@/entities/builds/ui/icons/HeartIcon";
 import UserInline from "@/entities/users/ui/UserInline/UserInline";
-import { uploadBuildLabels } from "../../constants/uploadBuildLabels";
+import { useLabels } from "@/shared/i18n";
+import {
+  PREVIEW_COUNTS as preview,
+  uploadBuildLabels,
+} from "../../constants/uploadBuildLabels";
 import type { UploadPhoto } from "../../types";
 import styles from "../UploadBuild/UploadBuild.module.scss";
 
@@ -24,7 +28,7 @@ const BuildPreviewCard = ({
   selectedTags,
   photos,
 }: BuildPreviewCardProps) => {
-  const { preview } = uploadBuildLabels;
+  const labels = useLabels(uploadBuildLabels);
   const displayTitle = title.trim();
   const cover = photos[0];
 
@@ -32,10 +36,10 @@ const BuildPreviewCard = ({
     <section className={styles.previewCard}>
       <div className={styles.previewHeader}>
         <h2 className={styles.previewTitle}>
-          {uploadBuildLabels.previewTitle}
+          {labels.previewTitle}
         </h2>
         <span className={styles.previewBadge}>
-          {uploadBuildLabels.draftStatus}
+          {labels.draftStatus}
         </span>
       </div>
 
@@ -47,7 +51,7 @@ const BuildPreviewCard = ({
         {cover ? (
           <Image
             src={cover.url}
-            alt={displayTitle || uploadBuildLabels.fields.titlePlaceholder}
+            alt={displayTitle || labels.fields.titlePlaceholder}
             fill
             unoptimized
             sizes="380px"
@@ -83,7 +87,7 @@ const BuildPreviewCard = ({
               displayTitle ? "" : styles.previewNameMuted
             }`}
           >
-            {displayTitle || uploadBuildLabels.fields.titlePlaceholder}
+            {displayTitle || labels.fields.titlePlaceholder}
           </h3>
 
           <span className={styles.previewLikes}>

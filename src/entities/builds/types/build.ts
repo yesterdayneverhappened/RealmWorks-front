@@ -48,6 +48,14 @@ export interface Build {
     comments: number;
   };
   isLiked: boolean;
+  /** Present only when the request sent an inventory; `null` when the build has no counted blocks. */
+  readiness?: BuildReadiness | null;
+}
+
+export interface BuildReadiness {
+  missingPercent: number;
+  missingBlocks: number;
+  totalBlocks: number;
 }
 
 export type BuildSort =
@@ -55,7 +63,8 @@ export type BuildSort =
   | "oldest"
   | "popular"
   | "unpopular"
-  | "downloads";
+  | "downloads"
+  | "match";
 
 export interface BuildsQuery {
   page?: number;
@@ -64,4 +73,12 @@ export interface BuildsQuery {
   sort?: BuildSort;
   categoryId?: string;
   tags?: string;
+  /** `block=count` pairs joined with commas. */
+  have?: string;
+  maxMissing?: number;
+}
+
+export interface BuildBlockUsage {
+  block: string;
+  builds: number;
 }

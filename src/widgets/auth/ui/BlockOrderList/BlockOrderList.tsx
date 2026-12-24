@@ -4,6 +4,7 @@ import Image from "next/image";
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
 import { getVerificationBlockIconUrl } from "@/entities/users/api/email-verification";
 import type { VerificationBlock } from "@/entities/users/types/auth";
+import { useLabels } from "@/shared/i18n";
 import { authLabels } from "../../constants/authLabels";
 import styles from "./BlockOrderList.module.scss";
 
@@ -87,6 +88,7 @@ const BlockOrderList = ({
   onReorder,
   disabled = false,
 }: BlockOrderListProps) => {
+  const labels = useLabels(authLabels);
   const itemRefs = useRef(new Map<string, HTMLLIElement>());
   const handleRefs = useRef(new Map<string, HTMLButtonElement>());
   const [drag, setDrag] = useState<DragState | null>(null);
@@ -103,7 +105,7 @@ const BlockOrderList = ({
       requestAnimationFrame(() => handleRefs.current.get(block.id)?.focus());
     }
     setAnnouncement(
-      authLabels.verify.moved(block.name, to + 1, blocks.length),
+      labels.verify.moved(block.name, to + 1, blocks.length),
     );
   };
 
@@ -194,7 +196,7 @@ const BlockOrderList = ({
     <>
       <ol
         className={styles.list}
-        aria-label={authLabels.verify.listLabel}
+        aria-label={labels.verify.listLabel}
         data-dragging={drag ? "" : undefined}
       >
         {blocks.map((block, index) => {
@@ -244,7 +246,7 @@ const BlockOrderList = ({
                 type="button"
                 className={styles.handle}
                 disabled={disabled}
-                aria-label={authLabels.verify.moveHandle(
+                aria-label={labels.verify.moveHandle(
                   block.name,
                   index + 1,
                   blocks.length,

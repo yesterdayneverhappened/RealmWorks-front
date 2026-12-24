@@ -1,4 +1,6 @@
-export const schematicViewerLabels = {
+import { defineLabels, pluralRu } from "@/shared/i18n/config";
+
+const en = {
   previewTitle: "3D Preview",
   openViewer: "Open 3D Viewer",
   loading: "Loading schematic...",
@@ -30,8 +32,8 @@ export const schematicViewerLabels = {
   resetAll: "Reset all changes",
   clearSelection: "Clear selection",
   replacedPrefix: "was",
-  changesSummary: (types: number, blocks: number) =>
-    `${types} ${types === 1 ? "block type" : "block types"} replaced · ${blocks.toLocaleString("en-US")} blocks`,
+  changesSummary: (types: number, blocks: string): string =>
+    `${types} ${types === 1 ? "block type" : "block types"} replaced · ${blocks} blocks`,
   changesTitle: "Replaced blocks",
   changesShow: "Highlight",
   changesHide: "Hide highlight",
@@ -68,8 +70,8 @@ export const schematicViewerLabels = {
   downloadPending: "Preparing...",
   downloadError: "Could not prepare the file. Please try again.",
   cancel: "Cancel",
-  replacementOne: "replacement",
-  replacementMany: "replacements",
+  replacements: (count: number): string =>
+    `${count} ${count === 1 ? "replacement" : "replacements"}`,
   hiddenRemovedSuffix: "hidden removed",
   texturesTitle: "Textures",
   texturesDescription:
@@ -89,3 +91,102 @@ export const schematicViewerLabels = {
     storage: "Could not save textures in the browser.",
   },
 };
+
+export type ViewerSection = keyof typeof en.tabs;
+
+export const schematicViewerLabels = defineLabels({
+  en,
+  ru: {
+    previewTitle: "3D-превью",
+    openViewer: "Открыть 3D-просмотр",
+    loading: "Загружаем схему...",
+    loadError: "Не удалось загрузить 3D-превью.",
+    noSchematic: "У этой постройки нет файла схемы.",
+    blocksSuffix: "блоков",
+    backToBuild: "К постройке",
+    resetView: "Сбросить вид",
+    autoRotate: "Автовращение",
+    layersTitle: "Слои",
+    layerLabel: "Слой",
+    layerUpTo: "До слоя",
+    layerOnly: "Один слой",
+    previousLayer: "Слой ниже",
+    nextLayer: "Слой выше",
+    showAllLayers: "Показать все",
+    materialsTitle: "Материалы",
+    materialsSearch: "Поиск блоков...",
+    noMaterials: "По запросу блоков не найдено.",
+    hideBlock: "Скрыть",
+    showBlock: "Показать",
+    selectedTitle: "Выбранный блок",
+    selectHint: "Нажмите на блок в сцене или в списке, чтобы выбрать его.",
+    replaceWith: "Заменить на",
+    replacePlaceholder: "например, stone_bricks",
+    replaceNoMatches:
+      "Такого блока нет в списке. Нажмите «Заменить», чтобы всё равно использовать это имя.",
+    replaceApply: "Заменить",
+    replaceReset: "Отменить замену",
+    resetAll: "Сбросить все изменения",
+    clearSelection: "Снять выбор",
+    replacedPrefix: "был",
+    changesSummary: (types, blocks) =>
+      `Заменено ${types} ${pluralRu(types, "тип", "типа", "типов")} блоков · ${blocks} шт.`,
+    changesTitle: "Заменённые блоки",
+    changesShow: "Подсветить",
+    changesHide: "Убрать подсветку",
+    controlsHint:
+      "Тяните — вращение · Правая кнопка — сдвиг · Колесо — масштаб · Клик по блоку — выбор · ↑ ↓ — слой · Ctrl+Z — отмена",
+    touchControlsHint:
+      "Тяните — вращение · Щипок — масштаб · Двумя пальцами — сдвиг · Тап по блоку — выбор · Тап по краям — слой",
+    controlsHintClose: "Скрыть подсказку",
+    controlsHintOpen: "Показать подсказку",
+    tapHint: "Нажимайте на левую или правую часть сцены, чтобы менять слой",
+    viewTitle: "Вид",
+    sections: "Инструменты просмотра",
+    closePanel: "Закрыть панель",
+    tabs: {
+      layers: "Слои",
+      block: "Блок",
+      textures: "Текстуры",
+      materials: "Материалы",
+      view: "Вид",
+    },
+    undo: "Отменить",
+    redo: "Повторить",
+    undoHint: "Отменить (Ctrl+Z)",
+    redoHint: "Повторить (Ctrl+Shift+Z)",
+    download: "Скачать",
+    downloadTitle: "Скачать схему",
+    downloadDescription: "Выберите, какую версию постройки сохранить.",
+    downloadOriginal: "Оригинал",
+    downloadOriginalHint: "Файл в том виде, в каком его загрузил автор",
+    downloadModified: "С изменениями",
+    downloadModifiedEmpty:
+      "Замените или скройте блоки, чтобы получить изменённую версию",
+    downloadRemoveHidden: "Убрать скрытые блоки из файла",
+    downloadAction: "Скачать",
+    downloadPending: "Готовим файл...",
+    downloadError: "Не удалось подготовить файл. Попробуйте ещё раз.",
+    cancel: "Отмена",
+    replacements: (count) =>
+      `${count} ${pluralRu(count, "замена", "замены", "замен")}`,
+    hiddenRemovedSuffix: "скрытых убрано",
+    texturesTitle: "Текстуры",
+    texturesDescription:
+      "Используйте свои текстуры Minecraft. Выберите .jar клиента (например, .minecraft/versions/1.21.4/1.21.4.jar) или .zip ресурспака. Файлы остаются в вашем браузере.",
+    texturesAdd: "Добавить текстуры",
+    texturesAdding: "Читаем пак...",
+    texturesLoading: "Загружаем текстуры...",
+    texturesRemove: "Удалить",
+    texturesClient: "Клиент Minecraft",
+    texturesPack: "Ресурспак",
+    texturesCountSuffix: "текстур",
+    texturesLayerHint: "Паки, добавленные позже, перекрывают более ранние.",
+    texturesErrors: {
+      noTextures: "В этом файле нет текстур блоков.",
+      tooLarge: "Файл слишком большой.",
+      invalid: "Это не корректный файл .jar или .zip.",
+      storage: "Не удалось сохранить текстуры в браузере.",
+    },
+  },
+});

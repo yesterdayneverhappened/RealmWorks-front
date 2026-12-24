@@ -2,8 +2,13 @@
 
 import { useState } from "react";
 import { MINECRAFT_VERSIONS } from "@/entities/builds/constants/minecraft-versions";
+import { categoryName } from "@/entities/categories/constants/categoryLabels";
 import type { Category } from "@/entities/categories/types/category";
-import { uploadBuildLabels } from "../../constants/uploadBuildLabels";
+import { useLabels, useLocale } from "@/shared/i18n";
+import {
+  SUGGESTED_TAGS,
+  uploadBuildLabels,
+} from "../../constants/uploadBuildLabels";
 import styles from "../UploadBuild/UploadBuild.module.scss";
 
 const DESCRIPTION_MAX_LENGTH = 228;
@@ -41,9 +46,11 @@ const BuildDetailsCard = ({
   onTagToggle,
   onTagsAdd,
 }: BuildDetailsCardProps) => {
+  const locale = useLocale();
+  const labels = useLabels(uploadBuildLabels);
   const [tagDraft, setTagDraft] = useState("");
   const customTags = selectedTags.filter(
-    (tag) => !uploadBuildLabels.suggestedTags.includes(tag),
+    (tag) => !SUGGESTED_TAGS.includes(tag),
   );
 
   const commitDraft = (raw: string) => {
@@ -63,39 +70,39 @@ const BuildDetailsCard = ({
   return (
     <section className={styles.card}>
       <div className={styles.sectionHeading}>
-        <h2 className={styles.sectionTitle}>{uploadBuildLabels.formTitle}</h2>
+        <h2 className={styles.sectionTitle}>{labels.formTitle}</h2>
         <p className={styles.sectionDescription}>
-          {uploadBuildLabels.formDescription}
+          {labels.formDescription}
         </p>
       </div>
 
       <label className={styles.field}>
-        <span className={styles.label}>{uploadBuildLabels.fields.title}</span>
+        <span className={styles.label}>{labels.fields.title}</span>
         <input
           className={styles.input}
           type="text"
           value={title}
-          placeholder={uploadBuildLabels.fields.titlePlaceholder}
+          placeholder={labels.fields.titlePlaceholder}
           onChange={(event) => onTitleChange(event.target.value)}
         />
       </label>
 
       <label className={styles.field}>
         <span className={styles.label}>
-          {uploadBuildLabels.fields.description}
+          {labels.fields.description}
         </span>
         <textarea
           className={`${styles.input} ${styles.textarea}`}
           value={description}
           maxLength={DESCRIPTION_MAX_LENGTH}
-          placeholder={uploadBuildLabels.fields.descriptionPlaceholder}
+          placeholder={labels.fields.descriptionPlaceholder}
           onChange={(event) => onDescriptionChange(event.target.value)}
         />
       </label>
 
       <div className={styles.field}>
         <span className={styles.label}>
-          {uploadBuildLabels.fields.category}
+          {labels.fields.category}
         </span>
         <div className={styles.categoryGrid}>
           {categories.map((category) => {
@@ -111,7 +118,7 @@ const BuildDetailsCard = ({
                 }`}
                 onClick={() => onCategoryChange(category.id)}
               >
-                {category.name}
+                {categoryName(category.slug, category.name, locale)}
               </button>
             );
           })}
@@ -120,7 +127,7 @@ const BuildDetailsCard = ({
 
       <label className={styles.field} htmlFor="build-version">
         <span className={styles.label}>
-          {uploadBuildLabels.fields.version}
+          {labels.fields.version}
         </span>
         <select
           id="build-version"
@@ -130,7 +137,7 @@ const BuildDetailsCard = ({
           onChange={(event) => onVersionChange(event.target.value)}
         >
           <option value="" disabled>
-            {uploadBuildLabels.fields.versionPlaceholder}
+            {labels.fields.versionPlaceholder}
           </option>
           {MINECRAFT_VERSIONS.map((item) => (
             <option key={item} value={item}>
@@ -142,14 +149,14 @@ const BuildDetailsCard = ({
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="build-tags">
-          {uploadBuildLabels.fields.tags}
+          {labels.fields.tags}
         </label>
         <input
           id="build-tags"
           className={styles.input}
           type="text"
           value={tagDraft}
-          placeholder={uploadBuildLabels.fields.tagsPlaceholder}
+          placeholder={labels.fields.tagsPlaceholder}
           onChange={(event) => {
             const { value } = event.target;
 
@@ -170,7 +177,7 @@ const BuildDetailsCard = ({
           }}
         />
         <div className={styles.tagSuggestions}>
-          {uploadBuildLabels.suggestedTags.map((tag) => {
+          {SUGGESTED_TAGS.map((tag) => {
             const isActive = selectedTags.includes(tag);
 
             return (

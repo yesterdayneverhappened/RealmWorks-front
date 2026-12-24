@@ -1,3 +1,4 @@
+import { useLabels } from "@/shared/i18n";
 import { uploadBuildLabels } from "../../constants/uploadBuildLabels";
 import FileDropzone from "../FileDropzone/FileDropzone";
 import FileIcon from "../icons/FileIcon";
@@ -22,25 +23,27 @@ const SchematicUploadCard = ({
   file,
   onFileChange,
 }: SchematicUploadCardProps) => {
+  const labels = useLabels(uploadBuildLabels);
+
   return (
     <section className={styles.card}>
       <div className={styles.sectionHeading}>
         <h2 className={styles.sectionTitle}>
-          {uploadBuildLabels.schematicTitle}
+          {labels.schematicTitle}
         </h2>
         <p className={styles.sectionDescription}>
-          {uploadBuildLabels.schematicDescription}
+          {labels.schematicDescription}
         </p>
       </div>
 
       <FileDropzone
-        title={uploadBuildLabels.uploadSchematic}
-        hint={uploadBuildLabels.schematicHint}
+        title={labels.uploadSchematic}
+        hint={labels.schematicHint}
         accept=".schem,.schematic,.litematic"
         icon={<FileIcon />}
         className={styles.schematicDropzone}
-        rejectMessage={uploadBuildLabels.schematicReject}
-        removeLabel={uploadBuildLabels.removeFile}
+        rejectMessage={labels.schematicReject}
+        removeLabel={labels.removeFile}
         isAccepted={isSchematic}
         files={file ? [file] : []}
         onFilesChange={(files) => onFileChange(files[0] ?? null)}

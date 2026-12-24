@@ -12,21 +12,15 @@ import { getFileUrl } from "@/entities/files/api/get-file-url";
 import { useAuth } from "@/entities/users/model/AuthProvider";
 import type { UserProfile } from "@/entities/users/types/user";
 import UserProfileHeader from "@/entities/users/ui/UserProfileHeader/UserProfileHeader";
+import { useLabels } from "@/shared/i18n";
 import {
   type ProfileTabId,
   profileLabels,
+  PROFILE_TAB_IDS as tabIds,
 } from "../../constants/profileLabels";
 import styles from "./Profile.module.scss";
 
 const likedBuilds = mockBuilds.filter((build) => build.isLiked);
-
-const emptyByTab: Record<ProfileTabId, string | null> = {
-  my: profileLabels.emptyMine,
-  liked: profileLabels.emptyLiked,
-  collections: profileLabels.emptyCollections,
-};
-
-const tabIds = profileLabels.tabs.map((tab) => tab.id);
 
 function profileFromUser(user: {
   id: string;
@@ -50,6 +44,7 @@ function profileFromUser(user: {
 const Profile = () => {
   const router = useRouter();
   const { user, status, logout } = useAuth();
+  const labels = useLabels(profileLabels);
   const [activeTab, setActiveTab] = useState<ProfileTabId>("my");
   const [myBuilds, setMyBuilds] = useState<BuildCardData[]>([]);
 
@@ -103,7 +98,7 @@ const Profile = () => {
     collections: [],
   };
   const builds = buildsByTab[activeTab];
-  const emptyMessage = emptyByTab[activeTab];
+  const emptyMessage = labels.empty[activeTab];
 
   const handleLogout = async () => {
     await logout();
@@ -149,14 +144,14 @@ const Profile = () => {
         actions={
           <>
             <button className={styles.editButton} type="button">
-              {profileLabels.editProfile}
+              {labels.editProfile}
             </button>
             <button
               className={styles.editButton}
               type="button"
               onClick={() => void handleLogout()}
             >
-              {profileLabels.logout}
+              {labels.logout}
             </button>
           </>
         }
@@ -165,25 +160,25 @@ const Profile = () => {
       <div
         className={styles.tabs}
         role="tablist"
-        aria-label={profileLabels.tabsAriaLabel}
+        aria-label={labels.tabsAriaLabel}
         onKeyDown={handleTabsKeyDown}
       >
-        {profileLabels.tabs.map((tab) => {
-          const isActive = activeTab === tab.id;
+        {tabIds.map((tab) => {
+          const isActive = activeTab === tab;
 
           return (
             <button
-              key={tab.id}
+              key={tab}
               type="button"
               role="tab"
-              id={`profile-tab-${tab.id}`}
+              id={`profile-tab-${tab}`}
               aria-selected={isActive}
-              aria-controls={`profile-panel-${tab.id}`}
+              aria-controls={`profile-panel-${tab}`}
               tabIndex={isActive ? 0 : -1}
               className={`${styles.tab} ${isActive ? styles.tabActive : ""}`}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => setActiveTab(tab)}
             >
-              {tab.label}
+              {labels.tabs[tab]}
             </button>
           );
         })}

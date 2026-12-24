@@ -28,8 +28,8 @@ import {
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { TextureLibrary } from "@/entities/schematic/lib/textures/texture-library";
 import type { SchematicModel } from "@/entities/schematic/types/schematic";
-import { buildInstances, type InstanceBatch } from "../../lib/build-instances";
-import { buildTexturedMesh, type MeshBatch } from "../../lib/build-textured-mesh";
+import { buildInstances, type InstanceBatch } from "../../lib/render/build-instances";
+import { buildTexturedMesh, type MeshBatch } from "../../lib/render/build-textured-mesh";
 import styles from "./SchematicCanvas.module.scss";
 
 interface SchematicCanvasProps {
@@ -43,6 +43,8 @@ interface SchematicCanvasProps {
   autoRotate?: boolean;
   enableZoom?: boolean;
   resetKey?: number;
+  /** Re-frames the camera when it changes; defaults to the model, so edits that keep the key keep the view. */
+  frameKey?: unknown;
   onPick?: (paletteIndex: number | null) => void;
   /** Touch taps on the left or right third of the canvas; the middle third still picks blocks. */
   onEdgeTap?: (direction: -1 | 1) => void;
@@ -186,10 +188,12 @@ const SchematicCanvas = ({
   autoRotate = false,
   enableZoom = true,
   resetKey = 0,
+  frameKey,
   onPick,
   onEdgeTap,
   className,
 }: SchematicCanvasProps) => {
+  const frameTarget = frameKey === undefined ? model : frameKey;
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Stage | null>(null);
   const onPickRef = useRef(onPick);
@@ -414,7 +418,7 @@ const SchematicCanvas = ({
     }
   }, [model, minY, maxY, hidden, overrides, highlight, textures]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: resetKey re-frames the camera on demand
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the camera follows frameTarget and resetKey, not every model edit
   useEffect(() => {
     const stage = stageRef.current;
 
@@ -422,7 +426,7 @@ const SchematicCanvas = ({
       return;
     }
 
-    const { camera, controls, scene } = stage;
+    const { camera, controls } = stage;
     const size = Math.max(model.width, model.height, model.length);
     const portraitFit = camera.aspect < 1 ? Math.min(1 / camera.aspect, 1.8) : 1;
     const distance = (size * 1.2 + 3) * portraitFit;
@@ -435,6 +439,16 @@ const SchematicCanvas = ({
     controls.minDistance = 1.5;
     controls.maxDistance = distance * 4;
     controls.update();
+  }, [frameTarget, resetKey]);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+
+    if (!stage) {
+      return;
+    }
+
+    const { scene } = stage;
 
     if (stage.grid) {
       scene.remove(stage.grid);
@@ -448,7 +462,7 @@ const SchematicCanvas = ({
     (grid.material as Material).opacity = 0.35;
     scene.add(grid);
     stage.grid = grid;
-  }, [model, resetKey]);
+  }, [model]);
 
   useEffect(() => {
     const controls = stageRef.current?.controls;

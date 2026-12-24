@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { schematicViewerLabels as labels } from "../../constants/schematicViewerLabels";
+import { useLabels } from "@/shared/i18n";
+import { schematicViewerLabels } from "../../constants/schematicViewerLabels";
 import styles from "./SchematicDownloadDialog.module.scss";
 
 export type DownloadVariant = "original" | "modified";
@@ -25,6 +26,7 @@ const SchematicDownloadDialog = ({
   onClose,
   onDownload,
 }: SchematicDownloadDialogProps) => {
+  const labels = useLabels(schematicViewerLabels);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [removeHidden, setRemoveHidden] = useState(false);
@@ -67,7 +69,7 @@ const SchematicDownloadDialog = ({
 
   const modifiedDescription = [
     replacementCount > 0
-      ? `${replacementCount} ${replacementCount === 1 ? labels.replacementOne : labels.replacementMany}`
+      ? labels.replacements(replacementCount)
       : null,
     removeHidden && hiddenCount > 0
       ? `${hiddenCount} ${labels.hiddenRemovedSuffix}`

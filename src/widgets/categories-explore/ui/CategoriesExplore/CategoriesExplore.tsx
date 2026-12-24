@@ -5,6 +5,8 @@ import { resolveCategoryCover } from "@/entities/categories/lib/resolve-category
 import type { CategorySummary } from "@/entities/categories/types/category";
 import CategoryCover from "@/entities/categories/ui/CategoryCover/CategoryCover";
 import { getFileUrlOnServer } from "@/entities/files/api/get-file-url.server";
+import { LOCALE_TAGS } from "@/shared/i18n/config";
+import { getLocale } from "@/shared/i18n/get-locale.server";
 import { categoriesExploreLabels } from "../../constants/categoriesExploreLabels";
 import PopularCreators from "../PopularCreators/PopularCreators";
 import styles from "./CategoriesExplore.module.scss";
@@ -17,6 +19,8 @@ function byPopularity(first: CategorySummary, second: CategorySummary) {
 }
 
 const CategoriesExplore = async () => {
+  const locale = await getLocale();
+  const labels = categoriesExploreLabels[locale];
   const categories = await getCategoriesOnServer().catch((error: unknown) => {
     console.error("Failed to load categories", error);
     return null;
@@ -32,17 +36,17 @@ const CategoriesExplore = async () => {
   const stats = [
     {
       id: "categories",
-      label: categoriesExploreLabels.stats.categories,
+      label: labels.stats.categories,
       value: sorted.length,
     },
     {
       id: "builds",
-      label: categoriesExploreLabels.stats.builds,
+      label: labels.stats.builds,
       value: sorted.reduce((total, category) => total + category.buildsCount, 0),
     },
     {
       id: "active",
-      label: categoriesExploreLabels.stats.active,
+      label: labels.stats.active,
       value: sorted.filter((category) => category.buildsCount > 0).length,
     },
   ];
@@ -51,9 +55,9 @@ const CategoriesExplore = async () => {
     <main className={styles.page}>
       <header className={styles.header}>
         <div className={styles.intro}>
-          <h1 className={styles.title}>{categoriesExploreLabels.title}</h1>
+          <h1 className={styles.title}>{labels.title}</h1>
           <p className={styles.description}>
-            {categoriesExploreLabels.description}
+            {labels.description}
           </p>
         </div>
 
@@ -63,7 +67,7 @@ const CategoriesExplore = async () => {
               <div key={stat.id} className={styles.stat}>
                 <dt className={styles.statLabel}>{stat.label}</dt>
                 <dd className={styles.statValue}>
-                  {stat.value.toLocaleString("en-US")}
+                  {stat.value.toLocaleString(LOCALE_TAGS[locale])}
                 </dd>
               </div>
             ))}
@@ -71,17 +75,17 @@ const CategoriesExplore = async () => {
         ) : null}
       </header>
 
-      <section aria-label={categoriesExploreLabels.categoriesAriaLabel}>
+      <section aria-label={labels.categoriesAriaLabel}>
         {!categories ? (
           <p className={styles.state} role="alert">
-            {categoriesExploreLabels.loadError}
+            {labels.loadError}
           </p>
         ) : sorted.length === 0 ? (
-          <p className={styles.state}>{categoriesExploreLabels.empty}</p>
+          <p className={styles.state}>{labels.empty}</p>
         ) : (
           <div className={styles.grid}>
             {sorted.map((category, index) => {
-              const content = categoryContent(category.slug);
+              const content = categoryContent(category.slug, locale);
               const isEmpty = category.buildsCount === 0;
 
               return (
@@ -97,19 +101,19 @@ const CategoriesExplore = async () => {
                     className={styles.cover}
                   >
                     <span className={styles.count}>
-                      {categoriesExploreLabels.buildsCount(category.buildsCount)}
+                      {labels.buildsCount(category.buildsCount)}
                     </span>
                   </CategoryCover>
 
                   <span className={styles.body}>
-                    <span className={styles.name}>{category.name}</span>
+                    <span className={styles.name}>{content.name ?? category.name}</span>
                     <span className={styles.cardDescription}>
                       {content.description}
                     </span>
                     <span className={styles.action}>
                       {isEmpty
-                        ? categoriesExploreLabels.emptyLabel
-                        : `${categoriesExploreLabels.viewLabel} →`}
+                        ? labels.emptyLabel
+                        : `${labels.viewLabel} →`}
                     </span>
                   </span>
                 </Link>

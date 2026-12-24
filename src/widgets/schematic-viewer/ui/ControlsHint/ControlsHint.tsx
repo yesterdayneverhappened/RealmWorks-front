@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { schematicViewerLabels as labels } from "../../constants/schematicViewerLabels";
+import { useLabels } from "@/shared/i18n";
+import { schematicViewerLabels } from "../../constants/schematicViewerLabels";
 import { useCoarsePointer } from "../../lib/useCoarsePointer";
 import { useControlsHint } from "../../lib/useControlsHint";
 import styles from "./ControlsHint.module.scss";
@@ -11,6 +12,7 @@ const TYPE_MS_PER_CHAR = 7;
 const MAX_DURATION_MS = 650;
 
 const ControlsHint = () => {
+  const labels = useLabels(schematicViewerLabels);
   const [open, setOpen] = useControlsHint();
   const coarse = useCoarsePointer();
   const text = coarse ? labels.touchControlsHint : labels.controlsHint;

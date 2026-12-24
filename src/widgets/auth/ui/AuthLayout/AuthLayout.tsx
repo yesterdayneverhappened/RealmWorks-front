@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useLabels } from "@/shared/i18n";
 import { PageBackdrop } from "@/shared/ui/PageBackdrop";
 import { authLabels } from "../../constants/authLabels";
 import styles from "./AuthLayout.module.scss";
@@ -20,6 +23,8 @@ const AuthLayout = ({
   children,
   wide = false,
 }: AuthLayoutProps) => {
+  const labels = useLabels(authLabels);
+
   return (
     <PageBackdrop>
       <main className={styles.main}>
@@ -34,7 +39,7 @@ const AuthLayout = ({
           <p className={styles.footer}>{footer}</p>
         </section>
 
-        <p className={styles.copyright}>{authLabels.brand.copyright}</p>
+        <p className={styles.copyright}>{labels.brand.copyright}</p>
       </main>
     </PageBackdrop>
   );

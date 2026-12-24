@@ -5,12 +5,14 @@ import { type FormEvent, useState } from "react";
 import { getVerificationError } from "@/entities/users/api/email-verification";
 import { useAuth } from "@/entities/users/model/AuthProvider";
 import { getErrorMessage } from "@/shared/api/get-error-message";
+import { useLabels } from "@/shared/i18n";
 import Button from "@/shared/ui/Button/Button";
 import TextField from "@/shared/ui/TextField/TextField";
 import { authLabels } from "../../constants/authLabels";
 import styles from "./LoginForm.module.scss";
 
 const LoginForm = () => {
+  const labels = useLabels(authLabels);
   const router = useRouter();
   const { login } = useAuth();
 
@@ -47,8 +49,8 @@ const LoginForm = () => {
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
       <TextField
-        label={authLabels.fields.email.label}
-        placeholder={authLabels.fields.email.placeholder}
+        label={labels.fields.email.label}
+        placeholder={labels.fields.email.placeholder}
         type="email"
         name="email"
         autoComplete="email"
@@ -58,8 +60,10 @@ const LoginForm = () => {
       />
 
       <TextField
-        label={authLabels.fields.password.label}
-        placeholder={authLabels.fields.password.loginPlaceholder}
+        label={labels.fields.password.label}
+        placeholder={labels.fields.password.loginPlaceholder}
+        showPasswordLabel={labels.fields.password.show}
+        hidePasswordLabel={labels.fields.password.hide}
         type="password"
         name="password"
         autoComplete="current-password"
@@ -70,12 +74,12 @@ const LoginForm = () => {
 
       {error ? (
         <p className={styles.error} role="alert">
-          {getErrorMessage(error, authLabels.errors.login)}
+          {getErrorMessage(error, labels.errors.login)}
         </p>
       ) : null}
 
       <Button type="submit" fullWidth className={styles.submit} disabled={isPending}>
-        {isPending ? authLabels.login.submitting : authLabels.login.submit}
+        {isPending ? labels.login.submitting : labels.login.submit}
       </Button>
     </form>
   );

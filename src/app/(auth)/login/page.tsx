@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { SignIn } from "@/widgets/auth";
+import { getLabels } from "@/shared/i18n/get-locale.server";
+import { authLabels, SignIn } from "@/widgets/auth";
 
-export const metadata: Metadata = {
-  title: "Sign in | RealmWorks",
-  description: "Sign in to publish builds and download schematics.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return (await getLabels(authLabels)).meta.login;
+}
 
 const LoginPage = () => {
   return <SignIn />;

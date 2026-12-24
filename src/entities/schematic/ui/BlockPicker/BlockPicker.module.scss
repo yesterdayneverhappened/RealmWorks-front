@@ -133,3 +133,47 @@
   color: #8f86ab;
   font-size: 12px;
 }
+
+.light .swatch {
+  border-color: rgba(30, 27, 24, 0.12);
+}
+
+.light .swatchEmpty {
+  border-color: #c9c3bb;
+}
+
+.light .input {
+  color: var(--main-text-color);
+  background: var(--page-bg-color);
+  border-color: var(--border-color);
+
+  font-family: var(--font-figtree), sans-serif;
+}
+
+.light .input:focus {
+  border-color: var(--main-color);
+}
+
+.light .input::placeholder {
+  color: var(--secondary-text-color);
+}
+
+.light .list {
+  background: var(--white);
+  border-color: var(--border-color);
+  box-shadow: 0 16px 32px rgba(30, 27, 24, 0.12);
+}
+
+.light .optionActive {
+  background: var(--accent-purple-bg);
+}
+
+.light .optionName {
+  color: var(--main-text-color);
+  font-family: var(--font-figtree), sans-serif;
+}
+
+.light .optionId,
+.light .empty {
+  color: var(--secondary-text-color);
+}

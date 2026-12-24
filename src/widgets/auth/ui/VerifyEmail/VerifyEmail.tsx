@@ -16,13 +16,13 @@ import {
 import { useAuth } from "@/entities/users/model/AuthProvider";
 import type { VerificationChallenge } from "@/entities/users/types/auth";
 import { getErrorMessage } from "@/shared/api/get-error-message";
+import { useLabels } from "@/shared/i18n";
 import Button from "@/shared/ui/Button/Button";
 import { authLabels } from "../../constants/authLabels";
 import AuthLayout from "../AuthLayout/AuthLayout";
 import BlockOrderList from "../BlockOrderList/BlockOrderList";
 import styles from "./VerifyEmail.module.scss";
 
-const labels = authLabels.verify;
 const SKELETON_ROWS = ["one", "two", "three", "four", "five"];
 
 function useSecondsUntil(isoDate: string | null) {
@@ -60,6 +60,8 @@ const VerificationPuzzle = ({
   const router = useRouter();
   const queryClient = useQueryClient();
   const { confirmEmail } = useAuth();
+  const auth = useLabels(authLabels);
+  const labels = auth.verify;
 
   const [blocks, setBlocks] = useState(challenge.blocks);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -97,7 +99,7 @@ const VerificationPuzzle = ({
       } else {
         setNotice({
           tone: "error",
-          text: getErrorMessage(error, authLabels.errors.verify),
+          text: getErrorMessage(error, auth.errors.verify),
         });
       }
     } finally {
@@ -199,6 +201,8 @@ const VerificationPuzzle = ({
 const VerifyEmail = ({ verificationId }: { verificationId: string }) => {
   const query = useEmailVerification(verificationId);
   const challenge = query.data;
+  const auth = useLabels(authLabels);
+  const labels = auth.verify;
 
   const footer = (
     <>
@@ -244,7 +248,7 @@ const VerifyEmail = ({ verificationId }: { verificationId: string }) => {
         />
       ) : query.error ? (
         <p className={styles.error} role="alert">
-          {getErrorMessage(query.error, authLabels.errors.verify)}
+          {getErrorMessage(query.error, auth.errors.verify)}
         </p>
       ) : (
         <div className={styles.skeleton} aria-hidden="true">

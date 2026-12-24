@@ -5,6 +5,7 @@ import { resolveBuildCovers } from "@/entities/builds/lib/resolve-build-covers";
 import type { BuildSort } from "@/entities/builds/types/build";
 import BuildCard from "@/entities/builds/ui/BuildCard/BuildCard";
 import { getFileUrlOnServer } from "@/entities/files/api/get-file-url.server";
+import { getLabels } from "@/shared/i18n/get-locale.server";
 import { buildsFeedLabels } from "../../constants/buildsFeedLabels";
 import BuildsFeedMore from "../BuildsFeedMore/BuildsFeedMore";
 import styles from "./BuildsFeed.module.scss";
@@ -24,8 +25,9 @@ const BuildsFeed = async ({
   sort = "newest",
   categoryId,
   tags,
-  emptyLabel = buildsFeedLabels.empty,
+  emptyLabel,
 }: BuildsFeedProps) => {
+  const labels = await getLabels(buildsFeedLabels);
   const query = {
     page: FIRST_PAGE,
     limit: BUILDS_PAGE_SIZE,
@@ -42,7 +44,7 @@ const BuildsFeed = async ({
   if (!firstPage) {
     return (
       <p className={styles.state} role="alert">
-        {buildsFeedLabels.loadError}
+        {labels.loadError}
       </p>
     );
   }
@@ -50,7 +52,7 @@ const BuildsFeed = async ({
   if (firstPage.data.length === 0) {
     return (
       <p className={styles.state}>
-        {search || tags ? buildsFeedLabels.noResults : emptyLabel}
+        {search || tags ? labels.noResults : (emptyLabel ?? labels.empty)}
       </p>
     );
   }
@@ -61,7 +63,7 @@ const BuildsFeed = async ({
   );
 
   return (
-    <section className={styles.grid} aria-label={buildsFeedLabels.ariaLabel}>
+    <section className={styles.grid} aria-label={labels.ariaLabel}>
       {builds.map((build) => (
         <BuildCard key={build.id} build={mapBuildToCard(build)} />
       ))}

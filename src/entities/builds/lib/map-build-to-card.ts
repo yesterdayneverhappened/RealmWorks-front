@@ -53,5 +53,6 @@ export function mapBuildToCard(build: Build): BuildCardData {
     likes: build._count.likes,
     comments: build._count.comments,
     downloads: build.downloads,
+    readiness: build.readiness,
   };
 }

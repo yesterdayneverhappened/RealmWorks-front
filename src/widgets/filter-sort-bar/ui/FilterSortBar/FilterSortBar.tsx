@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { BuildSort } from "@/entities/builds/types/build";
+import { useLabels, useLocale } from "@/shared/i18n";
 import { SearchInput } from "@/shared/ui/SearchInput";
 import { filterSortBarLabels } from "../../constants/filterSortBarLabels";
 import CategoryChips from "../CategoryChips/CategoryChips";
@@ -32,6 +33,8 @@ function feedHref(search: string, sort: BuildSort) {
 
 const FilterSortBar = ({ search, sort }: FilterSortBarProps) => {
   const router = useRouter();
+  const locale = useLocale();
+  const labels = useLabels(filterSortBarLabels);
   const [value, setValue] = useState(search);
   const sortRef = useRef(sort);
 
@@ -58,19 +61,19 @@ const FilterSortBar = ({ search, sort }: FilterSortBarProps) => {
   }, [value, search, router]);
 
   return (
-    <section className={styles.bar} aria-label={filterSortBarLabels.ariaLabel}>
+    <section className={styles.bar} aria-label={labels.ariaLabel}>
       <div className={styles.topRow}>
         <SearchInput
           className={styles.searchBox}
-          aria-label={filterSortBarLabels.searchAriaLabel}
-          placeholder={filterSortBarLabels.searchPlaceholder}
+          aria-label={labels.searchAriaLabel}
+          placeholder={labels.searchPlaceholder}
           value={value}
           onChange={(event) => setValue(event.target.value)}
         />
 
         <div className={styles.sortGroup}>
-          <span className={styles.sortLabel}>{filterSortBarLabels.sortBy}</span>
-          {filterSortBarLabels.sortOptions.map((option) => (
+          <span className={styles.sortLabel}>{labels.sortBy}</span>
+          {labels.sortOptions.map((option) => (
             <button
               key={option.id}
               type="button"
@@ -89,7 +92,7 @@ const FilterSortBar = ({ search, sort }: FilterSortBarProps) => {
         </div>
       </div>
 
-      <CategoryChips categories={filterSortBarLabels.categories} />
+      <CategoryChips key={locale} categories={labels.categories} />
     </section>
   );
 };

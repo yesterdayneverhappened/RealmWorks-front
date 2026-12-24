@@ -1,0 +1,81 @@
+.badge {
+  --tone: #fb7185;
+
+  display: inline-flex;
+  align-items: center;
+
+  padding: 4px 9px 4px 5px;
+  gap: 5px;
+
+  color: var(--white);
+  background: rgba(30, 27, 24, 0.62);
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(6px);
+
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.ring {
+  flex-shrink: 0;
+
+  width: 16px;
+  height: 16px;
+
+  transform: rotate(-90deg);
+}
+
+.track,
+.value {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.track {
+  stroke: rgba(255, 255, 255, 0.25);
+}
+
+.value {
+  stroke: var(--tone);
+  stroke-linecap: round;
+}
+
+.ready {
+  --tone: var(--white);
+
+  background: #16a34a;
+}
+
+.close {
+  --tone: #4ade80;
+}
+
+.halfway {
+  --tone: #fbbf24;
+}
+
+.far {
+  --tone: #fb7185;
+}
+
+.empty {
+  padding: 4px 9px;
+
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 600;
+}
+
+.visuallyHidden {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

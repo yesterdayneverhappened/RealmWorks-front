@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { VerifyEmail } from "@/widgets/auth";
+import { getLabels } from "@/shared/i18n/get-locale.server";
+import { authLabels, VerifyEmail } from "@/widgets/auth";
 
-export const metadata: Metadata = {
-  title: "Confirm your email | RealmWorks",
-  description: "Arrange the blocks from your email to confirm your address.",
-  robots: { index: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { meta } = await getLabels(authLabels);
+  return { ...meta.verify, robots: { index: false } };
+}
 
 interface VerifyEmailPageProps {
   searchParams: Promise<{ id?: string | string[] }>;

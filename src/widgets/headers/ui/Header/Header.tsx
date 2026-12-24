@@ -4,19 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/entities/users/model/AuthProvider";
 import UserAvatar from "@/entities/users/ui/UserAvatar/UserAvatar";
+import { useLabels } from "@/shared/i18n";
+import { LocaleSwitcher } from "@/shared/ui/LocaleSwitcher";
 import { LogoMark } from "@/shared/ui/LogoMark";
 import { headerLabels } from "../../constants/headerLabels";
 import styles from "./Header.module.scss";
 
 type HeaderNavItem = "explore" | "categories";
 
-const navItems: { label: string; href: string; value: HeaderNavItem }[] = [
-  { label: headerLabels.nav.explore, href: "/", value: "explore" },
-  {
-    label: headerLabels.nav.categories,
-    href: "/categories",
-    value: "categories",
-  },
+const navItems: { href: string; value: HeaderNavItem }[] = [
+  { href: "/", value: "explore" },
+  { href: "/categories", value: "categories" },
 ];
 
 const SearchIcon = () => (
@@ -93,6 +91,7 @@ function avatarSrc(url: string | null | undefined) {
 const Header = () => {
   const pathname = usePathname();
   const { user, status } = useAuth();
+  const labels = useLabels(headerLabels);
   const activeItem: HeaderNavItem | undefined = pathname.startsWith(
     "/categories",
   )
@@ -106,13 +105,13 @@ const Header = () => {
       <Link
         href="/"
         className={styles.logo}
-        aria-label={headerLabels.homeAriaLabel}
+        aria-label={labels.homeAriaLabel}
       >
         <LogoMark />
-        <span className={styles.logoText}>{headerLabels.logo}</span>
+        <span className={styles.logoText}>{labels.logo}</span>
       </Link>
 
-      <nav className={styles.nav} aria-label={headerLabels.navigationAriaLabel}>
+      <nav className={styles.nav} aria-label={labels.navigationAriaLabel}>
         {navItems.map((item) => (
           <Link
             key={item.value}
@@ -122,16 +121,17 @@ const Header = () => {
             }`}
             aria-current={activeItem === item.value ? "page" : undefined}
           >
-            {item.label}
+            {labels.nav[item.value]}
           </Link>
         ))}
       </nav>
 
       <div className={styles.actions}>
+        <LocaleSwitcher ariaLabel={labels.language} />
         <Link
           href="/search"
           className={styles.searchButton}
-          aria-label={headerLabels.searchAriaLabel}
+          aria-label={labels.searchAriaLabel}
         >
           <SearchIcon />
         </Link>
@@ -140,12 +140,12 @@ const Header = () => {
           <div className={styles.account}>
             <Link href="/upload" className={styles.uploadButton}>
               <UploadIcon />
-              <span>{headerLabels.upload}</span>
+              <span>{labels.upload}</span>
             </Link>
             <Link
               href="/profile"
               className={styles.profileLink}
-              aria-label={headerLabels.profileAriaLabel}
+              aria-label={labels.profileAriaLabel}
             >
               <UserAvatar
                 name={user.name}
@@ -159,13 +159,13 @@ const Header = () => {
         ) : status === "anonymous" ? (
           <div className={styles.account}>
             <Link href="/login" className={styles.accountLink}>
-              {headerLabels.login}
+              {labels.login}
             </Link>
             <Link
               href="/register"
               className={`${styles.accountLink} ${styles.accountLinkStrong}`}
             >
-              {headerLabels.register}
+              {labels.register}
             </Link>
           </div>
         ) : (

@@ -5,9 +5,11 @@ import { useState } from "react";
 import { createComment } from "@/entities/builds/api/create-comment";
 import { getComments } from "@/entities/builds/api/get-comments";
 import { COMMENTS_PAGE_SIZE } from "@/entities/builds/constants/pagination";
+import { formatBuildDate } from "@/entities/builds/lib/format-build-date";
 import { avatarToneFor } from "@/entities/users/lib/avatar-tone";
 import { useAuth } from "@/entities/users/model/AuthProvider";
 import UserAvatar from "@/entities/users/ui/UserAvatar/UserAvatar";
+import { useLabels, useLocale } from "@/shared/i18n";
 import { buildDetailsLabels } from "../../constants/buildDetailsLabels";
 import { type CommentView, mapCommentToView } from "../../lib/map-comment";
 import styles from "../BuildDetails/BuildDetails.module.scss";
@@ -47,6 +49,8 @@ const BuildComments = ({
   loadFailed,
 }: BuildCommentsProps) => {
   const router = useRouter();
+  const locale = useLocale();
+  const labels = useLabels(buildDetailsLabels);
   const { user, status } = useAuth();
   const [items, setItems] = useState(comments);
   const [total, setTotal] = useState(commentsTotal);
@@ -132,7 +136,7 @@ const BuildComments = ({
   return (
     <section className={`${styles.card} ${styles.commentsCard}`}>
       <h2 className={styles.sectionTitle}>
-        {buildDetailsLabels.commentsTitle} ({total})
+        {labels.commentsTitle} ({total})
       </h2>
 
       <div className={styles.commentComposer}>
@@ -148,8 +152,8 @@ const BuildComments = ({
             type="text"
             maxLength={1000}
             value={text}
-            placeholder={buildDetailsLabels.commentInputPlaceholder}
-            aria-label={buildDetailsLabels.commentComposerAriaLabel}
+            placeholder={labels.commentInputPlaceholder}
+            aria-label={labels.commentComposerAriaLabel}
             onChange={(event) => setText(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter") {
@@ -161,7 +165,7 @@ const BuildComments = ({
           <button
             className={styles.commentSendButton}
             type="button"
-            aria-label={buildDetailsLabels.commentSubmitAriaLabel}
+            aria-label={labels.commentSubmitAriaLabel}
             disabled={posting || text.trim().length === 0}
             onClick={() => void publish()}
           >
@@ -172,18 +176,18 @@ const BuildComments = ({
 
       {postError ? (
         <p className={styles.inlineError} role="alert">
-          {buildDetailsLabels.commentError}
+          {labels.commentError}
         </p>
       ) : null}
 
       {loadFailed ? (
         <p className={styles.commentEmpty} role="alert">
-          {buildDetailsLabels.commentsLoadError}
+          {labels.commentsLoadError}
         </p>
       ) : null}
 
       {!loadFailed && items.length === 0 ? (
-        <p className={styles.commentEmpty}>{buildDetailsLabels.noComments}</p>
+        <p className={styles.commentEmpty}>{labels.noComments}</p>
       ) : null}
 
       {items.length > 0 ? (
@@ -199,7 +203,9 @@ const BuildComments = ({
               <div className={styles.commentContent}>
                 <div className={styles.commentMeta}>
                   <span className={styles.commentAuthor}>{comment.author}</span>
-                  <span className={styles.commentDate}>{comment.createdAt}</span>
+                  <span className={styles.commentDate}>
+                    {formatBuildDate(comment.createdAt, locale)}
+                  </span>
                 </div>
                 <p className={styles.commentText}>{comment.text}</p>
               </div>
@@ -215,7 +221,7 @@ const BuildComments = ({
           disabled={loadingMore}
           onClick={() => void loadMore()}
         >
-          {buildDetailsLabels.loadMoreComments}
+          {labels.loadMoreComments}
         </button>
       ) : null}
     </section>

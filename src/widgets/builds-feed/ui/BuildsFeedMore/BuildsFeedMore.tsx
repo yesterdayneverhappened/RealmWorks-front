@@ -6,6 +6,7 @@ import { mapBuildToCard } from "@/entities/builds/lib/map-build-to-card";
 import type { Build, BuildSort } from "@/entities/builds/types/build";
 import BuildCard from "@/entities/builds/ui/BuildCard/BuildCard";
 import BuildCardSkeleton from "@/entities/builds/ui/BuildCardSkeleton/BuildCardSkeleton";
+import { useLabels } from "@/shared/i18n";
 import { useInView } from "@/shared/lib/use-in-view";
 import Button from "@/shared/ui/Button/Button";
 import { buildsFeedLabels } from "../../constants/buildsFeedLabels";
@@ -46,6 +47,7 @@ const BuildsFeedMore = ({
   categoryId,
   tags,
 }: BuildsFeedMoreProps) => {
+  const labels = useLabels(buildsFeedLabels);
   const [isStarted, setIsStarted] = useState(false);
   const { ref, inView } = useInView<HTMLDivElement>({ rootMargin: "400px" });
 
@@ -112,14 +114,14 @@ const BuildsFeedMore = ({
       <div ref={ref} className={styles.footer} aria-live="polite">
         {isError && (
           <div className={styles.error}>
-            <span>{buildsFeedLabels.loadMoreError}</span>
+            <span>{labels.loadMoreError}</span>
             <Button variant="secondary" onClick={handleRetry}>
-              {buildsFeedLabels.retry}
+              {labels.retry}
             </Button>
           </div>
         )}
 
-        {isFinished && <span className={styles.end}>{buildsFeedLabels.end}</span>}
+        {isFinished && <span className={styles.end}>{labels.end}</span>}
       </div>
     </>
   );

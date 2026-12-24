@@ -1,23 +1,37 @@
 "use client";
 
-import { useState } from "react";
-import { mockBuilds } from "@/entities/builds/constants/mockBuilds";
-import type { BuildListItem } from "@/entities/builds/types/build-card";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
+import { getBuildBlocks } from "@/entities/builds/api/get-build-blocks";
+import { useInfiniteBuilds } from "@/entities/builds/hooks/useInfiniteBuilds";
+import { mapBuildToCard } from "@/entities/builds/lib/map-build-to-card";
+import type { Build } from "@/entities/builds/types/build";
 import BuildCard from "@/entities/builds/ui/BuildCard/BuildCard";
+import BuildCardSkeleton from "@/entities/builds/ui/BuildCardSkeleton/BuildCardSkeleton";
+import { getCategories } from "@/entities/categories/api/get-categories";
+import { categoryName } from "@/entities/categories/constants/categoryLabels";
+import { MINECRAFT_BLOCKS } from "@/entities/schematic/constants/minecraftBlocks";
+import { getTags } from "@/entities/tags/api/get-tags";
 import { mockCreators } from "@/entities/users/constants/mockUsers";
 import UserCard from "@/entities/users/ui/UserCard/UserCard";
+import { useLabels, useLocale } from "@/shared/i18n";
+import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
+import { useInView } from "@/shared/lib/use-in-view";
+import Button from "@/shared/ui/Button/Button";
 import { SearchInput } from "@/shared/ui/SearchInput";
 import {
   buildSearchLabels,
-  type SizeId,
+  type MissingLimitId,
   type SortId,
-  type ToggleId,
-  type VersionId,
 } from "../../constants/buildSearchLabels";
-import SearchFilters, {
-  type CategoryOption,
-} from "../SearchFilters/SearchFilters";
+import { useBlockInventory } from "../../lib/useBlockInventory";
+import InventoryFilter from "../InventoryFilter/InventoryFilter";
+import SearchFilters from "../SearchFilters/SearchFilters";
 import styles from "./BuildSearch.module.scss";
+
+const SKELETON_KEYS = ["first", "second", "third"];
+const SEARCH_DELAY_MS = 300;
+const LOOKUP_STALE_MS = 5 * 60_000;
 
 interface ActiveFilter {
   id: string;
@@ -25,68 +39,15 @@ interface ActiveFilter {
   remove: () => void;
 }
 
-const categoryOptions: CategoryOption[] = [
-  ...new Set(mockBuilds.map((build) => build.category)),
-]
-  .sort((first, second) => first.localeCompare(second))
-  .map((name) => ({
-    name,
-    count: mockBuilds.filter((build) => build.category === name).length,
-  }));
+function uniqueBuilds(pages: Build[][]): Build[] {
+  const seen = new Set<string>();
 
-const tagOptions = [...new Set(mockBuilds.flatMap((build) => build.tags))].sort(
-  (first, second) => first.localeCompare(second),
-);
-
-const emptyToggles: Record<ToggleId, boolean> = {
-  survivalFriendly: false,
-  noRedstone: false,
-  hasSchematic: false,
-};
-
-const matchesFootprint = (footprint: number, size: SizeId) => {
-  if (size === "small") {
-    return footprint <= 16;
-  }
-
-  if (size === "medium") {
-    return footprint > 16 && footprint <= 32;
-  }
-
-  if (size === "large") {
-    return footprint > 32;
-  }
-
-  return true;
-};
-
-const matchesVersion = (build: BuildListItem, version: VersionId) => {
-  if (version === "any") {
+  return pages.flat().filter((build) => {
+    if (seen.has(build.id)) return false;
+    seen.add(build.id);
     return true;
-  }
-
-  if (version === "bedrock") {
-    return build.bedrockReady;
-  }
-
-  return build.versions.includes(version);
-};
-
-const sortBuilds = (builds: BuildListItem[], sort: SortId) => {
-  const sorted = [...builds];
-
-  if (sort === "likes") {
-    return sorted.sort((first, second) => second.likes - first.likes);
-  }
-
-  if (sort === "downloads") {
-    return sorted.sort((first, second) => second.downloads - first.downloads);
-  }
-
-  return sorted.sort((first, second) =>
-    second.publishedAt.localeCompare(first.publishedAt),
-  );
-};
+  });
+}
 
 interface BuildSearchProps {
   initialCategory?: string;
@@ -94,162 +55,165 @@ interface BuildSearchProps {
 }
 
 const BuildSearch = ({ initialCategory, initialTag }: BuildSearchProps) => {
+  const locale = useLocale();
+  const labels = useLabels(buildSearchLabels);
   const [query, setQuery] = useState("");
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(
-    initialCategory &&
-      categoryOptions.some((option) => option.name === initialCategory)
-      ? [initialCategory]
-      : [],
+  const [categoryKey, setCategoryKey] = useState<string | null>(
+    initialCategory ?? null,
   );
-  const [selectedTags, setSelectedTags] = useState<string[]>(
-    initialTag && tagOptions.includes(initialTag) ? [initialTag] : [],
+  const [tagKeys, setTagKeys] = useState<string[]>(
+    initialTag ? [initialTag] : [],
   );
-  const [size, setSize] = useState<SizeId>("any");
-  const [version, setVersion] = useState<VersionId>("any");
-  const [toggles, setToggles] =
-    useState<Record<ToggleId, boolean>>(emptyToggles);
+  const [missingLimit, setMissingLimit] = useState<MissingLimitId>("any");
   const [sort, setSort] = useState<SortId>("newest");
+  const inventory = useBlockInventory();
+  const search = useDebouncedValue(query.trim(), SEARCH_DELAY_MS);
 
-  const toggleCategory = (category: string) =>
-    setSelectedCategories((current) =>
-      current.includes(category)
-        ? current.filter((item) => item !== category)
-        : [...current, category],
+  const categoriesQuery = useQuery({
+    queryKey: ["categories", "options"],
+    queryFn: getCategories,
+    staleTime: LOOKUP_STALE_MS,
+  });
+  const tagsQuery = useQuery({
+    queryKey: ["tags", "options"],
+    queryFn: getTags,
+    staleTime: LOOKUP_STALE_MS,
+  });
+  const blocksQuery = useQuery({
+    queryKey: ["builds", "blocks"],
+    queryFn: getBuildBlocks,
+    staleTime: LOOKUP_STALE_MS,
+  });
+
+  const categories = categoriesQuery.data ?? [];
+  const tags = tagsQuery.data ?? [];
+
+  /** URL params may carry either a slug or a display name. */
+  const category = categories.find(
+    (item) => item.slug === categoryKey || item.name === categoryKey,
+  );
+  const selectedTags = tagKeys.map(
+    (key) =>
+      tags.find((tag) => tag.slug === key || tag.name === key)?.slug ?? key,
+  );
+
+  /** Blocks used by published builds come first, then the rest of the game catalog. */
+  const suggestions = useMemo(() => {
+    const used = (blocksQuery.data ?? [])
+      .toSorted((first, second) => second.builds - first.builds)
+      .map(({ block }) => block.replace(/^minecraft:/, ""));
+
+    return [...new Set([...used, ...MINECRAFT_BLOCKS])];
+  }, [blocksQuery.data]);
+
+  const items = inventory.items ?? [];
+  const have = items.map((item) => `${item.block}=${item.count}`).join(",");
+  const effectiveSort = sort === "match" && !have ? "newest" : sort;
+  const maxMissing =
+    missingLimit === "any" ? undefined : Number.parseInt(missingLimit, 10);
+
+  const isReady =
+    inventory.items !== null &&
+    (!categoryKey || categoriesQuery.isFetched) &&
+    (tagKeys.length === 0 || tagsQuery.isFetched);
+
+  const {
+    data,
+    hasNextPage,
+    fetchNextPage,
+    refetch,
+    isFetching,
+    isPending,
+    isFetchingNextPage,
+    isError,
+  } = useInfiniteBuilds({
+    startPage: 1,
+    enabled: isReady,
+    search: search || undefined,
+    sort: effectiveSort,
+    categoryId: category?.id,
+    tags: selectedTags.join(","),
+    have: have || undefined,
+    maxMissing,
+  });
+
+  const { ref, inView } = useInView<HTMLDivElement>({ rootMargin: "400px" });
+
+  useEffect(() => {
+    if (inView && hasNextPage && !isFetching && !isError) {
+      fetchNextPage();
+    }
+  }, [inView, hasNextPage, isFetching, isError, fetchNextPage]);
+
+  const builds = uniqueBuilds(data?.pages.map((page) => page.data) ?? []);
+  const total = data?.pages[0]?.meta.total ?? 0;
+  const isInitialLoading = isPending && !isError;
+  const isFinished =
+    !!data && !hasNextPage && !isFetchingNextPage && builds.length > 0;
+
+  const toggleTag = (slug: string) =>
+    setTagKeys((current) =>
+      selectedTags.includes(slug)
+        ? current.filter((_, index) => selectedTags[index] !== slug)
+        : [...current, slug],
     );
-
-  const toggleTag = (tag: string) =>
-    setSelectedTags((current) =>
-      current.includes(tag)
-        ? current.filter((item) => item !== tag)
-        : [...current, tag],
-    );
-
-  const toggleOption = (option: ToggleId) =>
-    setToggles((current) => ({ ...current, [option]: !current[option] }));
 
   const resetFilters = () => {
     setQuery("");
-    setSelectedCategories([]);
-    setSelectedTags([]);
-    setSize("any");
-    setVersion("any");
-    setToggles(emptyToggles);
+    setCategoryKey(null);
+    setTagKeys([]);
+    setMissingLimit("any");
   };
 
-  const normalizedQuery = query.trim().toLowerCase();
-
-  const results = sortBuilds(
-    mockBuilds.filter((build) => {
-      if (normalizedQuery) {
-        const haystack = [
-          build.title,
-          build.author.name,
-          build.category,
-          ...build.tags,
-        ]
-          .join(" ")
-          .toLowerCase();
-
-        if (!haystack.includes(normalizedQuery)) {
-          return false;
-        }
-      }
-
-      if (
-        selectedCategories.length > 0 &&
-        !selectedCategories.includes(build.category)
-      ) {
-        return false;
-      }
-
-      if (
-        selectedTags.length > 0 &&
-        !selectedTags.some((tag) => build.tags.includes(tag))
-      ) {
-        return false;
-      }
-
-      if (!matchesFootprint(build.footprint, size)) {
-        return false;
-      }
-
-      if (!matchesVersion(build, version)) {
-        return false;
-      }
-
-      if (toggles.survivalFriendly && !build.survivalFriendly) {
-        return false;
-      }
-
-      if (toggles.noRedstone && build.hasRedstone) {
-        return false;
-      }
-
-      if (toggles.hasSchematic && !build.hasSchematic) {
-        return false;
-      }
-
-      return true;
-    }),
-    sort,
+  const missingOption = labels.inventory.missingOptions.find(
+    (option) => option.id === missingLimit,
   );
 
   const activeFilters: ActiveFilter[] = [
-    ...selectedCategories.map((category) => ({
-      id: `category-${category}`,
-      label: category,
-      remove: () => toggleCategory(category),
+    ...(category
+      ? [
+          {
+            id: "category",
+            label: categoryName(category.slug, category.name, locale),
+            remove: () => setCategoryKey(null),
+          },
+        ]
+      : []),
+    ...selectedTags.map((slug) => ({
+      id: `tag-${slug}`,
+      label: `#${tags.find((tag) => tag.slug === slug)?.name ?? slug}`,
+      remove: () => toggleTag(slug),
     })),
-    ...selectedTags.map((tag) => ({
-      id: `tag-${tag}`,
-      label: `#${tag}`,
-      remove: () => toggleTag(tag),
-    })),
-    ...buildSearchLabels.toggleOptions
-      .filter((option) => toggles[option.id])
-      .map((option) => ({
-        id: `option-${option.id}`,
-        label: option.label,
-        remove: () => toggleOption(option.id),
-      })),
+    ...(have && missingOption && missingLimit !== "any"
+      ? [
+          {
+            id: "missing",
+            label: labels.inventory.missingFilter(
+              missingOption.id,
+              missingOption.label,
+            ),
+            remove: () => setMissingLimit("any"),
+          },
+        ]
+      : []),
   ];
 
-  if (size !== "any") {
-    const option = buildSearchLabels.sizeOptions.find(
-      (item) => item.id === size,
-    );
-
-    activeFilters.push({
-      id: "size",
-      label: option?.label ?? size,
-      remove: () => setSize("any"),
-    });
-  }
-
-  if (version !== "any") {
-    const option = buildSearchLabels.versionOptions.find(
-      (item) => item.id === version,
-    );
-
-    activeFilters.push({
-      id: "version",
-      label: option?.label ?? version,
-      remove: () => setVersion("any"),
-    });
-  }
+  const sortOptions = labels.sortOptions.filter(
+    (option) => option.id !== "match" || have,
+  );
 
   return (
     <main className={styles.page}>
       <section className={styles.hero}>
-        <span className={styles.eyebrow}>{buildSearchLabels.eyebrow}</span>
-        <h1 className={styles.title}>{buildSearchLabels.title}</h1>
-        <p className={styles.description}>{buildSearchLabels.description}</p>
+        <span className={styles.eyebrow}>{labels.eyebrow}</span>
+        <h1 className={styles.title}>{labels.title}</h1>
+        <p className={styles.description}>{labels.description}</p>
 
         <SearchInput
           className={styles.search}
           value={query}
-          placeholder={buildSearchLabels.searchPlaceholder}
-          aria-label={buildSearchLabels.searchAriaLabel}
+          placeholder={labels.searchPlaceholder}
+          aria-label={labels.searchAriaLabel}
           onChange={(event) => setQuery(event.target.value)}
         />
       </section>
@@ -257,24 +221,35 @@ const BuildSearch = ({ initialCategory, initialTag }: BuildSearchProps) => {
       <div className={styles.layout}>
         <aside className={styles.sidebar}>
           <SearchFilters
-            categories={categoryOptions}
-            tags={tagOptions}
-            selectedCategories={selectedCategories}
+            inventory={
+              <InventoryFilter
+                items={items}
+                suggestions={suggestions}
+                missingLimit={missingLimit}
+                onAdd={(block, count) => {
+                  inventory.add(block, count);
+                  if (!have) setSort("match");
+                }}
+                onRemove={inventory.remove}
+                onClear={() => {
+                  inventory.clear();
+                  setMissingLimit("any");
+                }}
+                onMissingLimitChange={setMissingLimit}
+              />
+            }
+            categories={categories}
+            tags={tags}
+            selectedCategory={category?.slug ?? null}
             selectedTags={selectedTags}
-            size={size}
-            version={version}
-            toggles={toggles}
-            onToggleCategory={toggleCategory}
+            onCategoryChange={setCategoryKey}
             onToggleTag={toggleTag}
-            onSizeChange={setSize}
-            onVersionChange={setVersion}
-            onToggleOption={toggleOption}
             onReset={resetFilters}
           />
 
           <section className={styles.creatorsCard}>
             <h2 className={styles.creatorsTitle}>
-              {buildSearchLabels.creatorsTitle}
+              {labels.creatorsTitle}
             </h2>
 
             <div className={styles.creatorsList}>
@@ -291,21 +266,21 @@ const BuildSearch = ({ initialCategory, initialTag }: BuildSearchProps) => {
 
         <section
           className={styles.results}
-          aria-label={buildSearchLabels.resultsAriaLabel}
+          aria-label={labels.resultsAriaLabel}
         >
           <div className={styles.resultsHeader}>
-            <span className={styles.resultsCount}>
-              <strong>{results.length}</strong>{" "}
-              {buildSearchLabels.resultsSuffix}
+            <span className={styles.resultsCount} aria-live="polite">
+              <strong>{isInitialLoading ? "—" : total}</strong>{" "}
+              {labels.resultsSuffix(total)}
             </span>
 
             <div className={styles.sort}>
               <span className={styles.sortLabel}>
-                {buildSearchLabels.sortLabel}
+                {labels.sortLabel}
               </span>
 
-              {buildSearchLabels.sortOptions.map((option) => {
-                const isActive = sort === option.id;
+              {sortOptions.map((option) => {
+                const isActive = effectiveSort === option.id;
 
                 return (
                   <button
@@ -334,7 +309,7 @@ const BuildSearch = ({ initialCategory, initialTag }: BuildSearchProps) => {
                   {filter.label}
                   <span aria-hidden="true">×</span>
                   <span className={styles.visuallyHidden}>
-                    {buildSearchLabels.removeFilterHint}
+                    {labels.removeFilterHint}
                   </span>
                 </button>
               ))}
@@ -344,34 +319,64 @@ const BuildSearch = ({ initialCategory, initialTag }: BuildSearchProps) => {
                 type="button"
                 onClick={resetFilters}
               >
-                {buildSearchLabels.resetFilters}
+                {labels.resetFilters}
               </button>
             </div>
           ) : null}
 
-          {results.length > 0 ? (
-            <div className={styles.grid}>
-              {results.map((build) => (
-                <BuildCard key={build.id} build={build} />
-              ))}
+          {isError && !data ? (
+            <div className={styles.empty}>
+              <p className={styles.emptyTitle}>{labels.loadError}</p>
+              <Button variant="secondary" onClick={() => refetch()}>
+                {labels.retry}
+              </Button>
             </div>
-          ) : (
+          ) : null}
+
+          {!isInitialLoading && !isError && builds.length === 0 ? (
             <div className={styles.empty}>
               <p className={styles.emptyTitle}>
-                {buildSearchLabels.emptyTitle}
+                {labels.emptyTitle}
               </p>
               <p className={styles.emptyDescription}>
-                {buildSearchLabels.emptyDescription}
+                {labels.emptyDescription}
               </p>
               <button
                 className={styles.resetButton}
                 type="button"
                 onClick={resetFilters}
               >
-                {buildSearchLabels.resetFilters}
+                {labels.resetFilters}
               </button>
             </div>
-          )}
+          ) : null}
+
+          {builds.length > 0 || isInitialLoading ? (
+            <div className={styles.grid}>
+              {builds.map((build) => (
+                <BuildCard key={build.id} build={mapBuildToCard(build)} />
+              ))}
+
+              {isInitialLoading || isFetchingNextPage
+                ? SKELETON_KEYS.map((key) => <BuildCardSkeleton key={key} />)
+                : null}
+            </div>
+          ) : null}
+
+          <div ref={ref} className={styles.footer} aria-live="polite">
+            {isError && data ? (
+              <div className={styles.footerError}>
+                <span>{labels.loadError}</span>
+                <Button variant="secondary" onClick={() => fetchNextPage()}>
+                  {labels.retry}
+                </Button>
+              </div>
+            ) : null}
+
+            {isFinished ? (
+              <span className={styles.end}>{labels.end}</span>
+            ) : null}
+          </div>
         </section>
       </div>
     </main>

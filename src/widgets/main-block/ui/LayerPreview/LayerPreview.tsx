@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLabels } from "@/shared/i18n";
 import { mainBlockLabels } from "../../constants/mainBlockLabels";
 import styles from "../MainBlock/MainBlock.module.scss";
 
 type Material = {
-  name: string;
+  id: "cobblestone" | "log" | "plank" | "glass" | "roof";
   top: string;
   left: string;
   right: string;
@@ -19,31 +20,31 @@ type Block = {
 };
 
 const cobblestone: Material = {
-  name: "Cobblestone",
+  id: "cobblestone",
   top: "#dcd6ce",
   left: "#bdb5ab",
   right: "#a1998f",
 };
 const log: Material = {
-  name: "Oak Log",
+  id: "log",
   top: "#c99a60",
   left: "#9a6a3a",
   right: "#7f552c",
 };
 const plank: Material = {
-  name: "Oak Planks",
+  id: "plank",
   top: "#ecc994",
   left: "#d9a868",
   right: "#bd8c50",
 };
 const glass: Material = {
-  name: "Glass Pane",
+  id: "glass",
   top: "#e4f5fa",
   left: "#bfe6f2",
   right: "#9fd3e3",
 };
 const roof: Material = {
-  name: "Stone Bricks",
+  id: "roof",
   top: "#b9b1c2",
   left: "#8f879a",
   right: "#746c80",
@@ -159,16 +160,6 @@ function ghostFaces(bottom: number, top: number) {
   };
 }
 
-function remainingLabel(remaining: number) {
-  const { progress } = mainBlockLabels.preview;
-
-  if (remaining === 0) {
-    return progress.done;
-  }
-
-  return `${remaining} ${remaining === 1 ? progress.one : progress.many}`;
-}
-
 const LayerModel = ({ level }: { level: number }) => {
   const ghost = level < LEVELS - 1 ? ghostFaces(level, LEVELS - 1) : null;
 
@@ -213,7 +204,7 @@ const LayerModel = ({ level }: { level: number }) => {
 };
 
 const LayerPreview = () => {
-  const { preview } = mainBlockLabels;
+  const { preview } = useLabels(mainBlockLabels);
   const [level, setLevel] = useState(2);
 
   useEffect(() => {
@@ -243,17 +234,19 @@ const LayerPreview = () => {
         <div className={styles.materials}>
           <span className={styles.materialsTitle}>{preview.materials}</span>
           {layerMaterials[level].map(({ material, count }) => (
-            <div key={`${level}-${material.name}`} className={styles.material}>
+            <div key={`${level}-${material.id}`} className={styles.material}>
               <span
                 className={styles.swatch}
                 style={{ background: material.left }}
               />
-              <span className={styles.materialName}>{material.name}</span>
+              <span className={styles.materialName}>
+                {preview.materialNames[material.id]}
+              </span>
               <span className={styles.materialCount}>×{count}</span>
             </div>
           ))}
           <span className={styles.materialsNote}>
-            {remainingLabel(LEVELS - 1 - level)}
+            {preview.remaining(LEVELS - 1 - level)}
           </span>
         </div>
       </div>

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { useMediaCover } from "@/entities/files/hooks/useMediaCover";
+import { useLabels } from "@/shared/i18n";
 import { buildDetailsLabels } from "../../constants/buildDetailsLabels";
 import styles from "./BuildGallery.module.scss";
 
@@ -42,6 +43,7 @@ const GalleryThumbnail = ({
   onSelect: (index: number) => void;
 }) => {
   const cover = useMediaCover(photo);
+  const labels = useLabels(buildDetailsLabels);
 
   return (
     <button
@@ -49,7 +51,7 @@ const GalleryThumbnail = ({
       className={`${styles.thumbnail} ${styles.toneSky} ${
         cover.ready ? styles.thumbnailFilled : ""
       } ${active ? styles.thumbnailActive : ""}`}
-      aria-label={`${buildDetailsLabels.galleryThumbnailAriaLabel} ${index + 1}`}
+      aria-label={`${labels.galleryThumbnailAriaLabel} ${index + 1}`}
       aria-pressed={active}
       onClick={() => onSelect(index)}
     >
@@ -71,6 +73,7 @@ const GalleryThumbnail = ({
 };
 
 const BuildGallery = ({ title, photos }: BuildGalleryProps) => {
+  const labels = useLabels(buildDetailsLabels);
   const [activeIndex, setActiveIndex] = useState(0);
   const safeIndex = Math.min(activeIndex, Math.max(photos.length - 1, 0));
   const activePhoto = photos[safeIndex];
@@ -128,7 +131,7 @@ const BuildGallery = ({ title, photos }: BuildGalleryProps) => {
   return (
     <section
       className={styles.gallery}
-      aria-label={buildDetailsLabels.galleryAriaLabel}
+      aria-label={labels.galleryAriaLabel}
     >
       <div
         className={`${styles.hero} ${styles.toneSky} ${
@@ -168,7 +171,7 @@ const BuildGallery = ({ title, photos }: BuildGalleryProps) => {
             <button
               type="button"
               className={`${styles.heroArrow} ${styles.heroArrowPrevious}`}
-              aria-label={buildDetailsLabels.previousPhoto}
+              aria-label={labels.previousPhoto}
               onClick={showPrevious}
             >
               <Chevron direction="left" />
@@ -176,7 +179,7 @@ const BuildGallery = ({ title, photos }: BuildGalleryProps) => {
             <button
               type="button"
               className={`${styles.heroArrow} ${styles.heroArrowNext}`}
-              aria-label={buildDetailsLabels.nextPhoto}
+              aria-label={labels.nextPhoto}
               onClick={showNext}
             >
               <Chevron direction="right" />

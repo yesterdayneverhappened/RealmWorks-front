@@ -14,6 +14,8 @@ interface UseInfiniteBuildsOptions {
   sort?: BuildSort;
   categoryId?: string;
   tags?: string;
+  have?: string;
+  maxMissing?: number;
 }
 
 export function useInfiniteBuilds({
@@ -23,12 +25,23 @@ export function useInfiniteBuilds({
   sort,
   categoryId,
   tags,
+  have,
+  maxMissing,
 }: UseInfiniteBuildsOptions) {
   return useInfiniteQuery({
     queryKey: [
       "builds",
       "feed",
-      { startPage, limit: BUILDS_PAGE_SIZE, search, sort, categoryId, tags },
+      {
+        startPage,
+        limit: BUILDS_PAGE_SIZE,
+        search,
+        sort,
+        categoryId,
+        tags,
+        have,
+        maxMissing,
+      },
     ],
     queryFn: async ({ pageParam }) => {
       const page = await getBuilds({
@@ -38,6 +51,8 @@ export function useInfiniteBuilds({
         sort,
         categoryId,
         tags: tags || undefined,
+        have: have || undefined,
+        maxMissing: have ? maxMissing : undefined,
       });
 
       return {

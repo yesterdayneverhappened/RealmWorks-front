@@ -1,4 +1,5 @@
 import type { User } from "@/entities/users/types/user";
+import type { BuildReadiness } from "./build";
 
 export type BuildPreviewTone =
   | "emerald"
@@ -42,4 +43,6 @@ export type BuildCardData = Pick<
   | "likes"
   | "comments"
   | "downloads"
->;
+> & {
+  readiness?: BuildReadiness | null;
+};

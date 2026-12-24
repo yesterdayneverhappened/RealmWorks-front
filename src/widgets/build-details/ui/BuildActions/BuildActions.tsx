@@ -7,6 +7,7 @@ import { getBuild } from "@/entities/builds/api/get-build";
 import { likeBuild, unlikeBuild } from "@/entities/builds/api/like-build";
 import { getFileUrl } from "@/entities/files/api/get-file-url";
 import { useAuth } from "@/entities/users/model/AuthProvider";
+import { LOCALE_TAGS, useLabels, useLocale } from "@/shared/i18n";
 import { buildDetailsLabels } from "../../constants/buildDetailsLabels";
 import styles from "../BuildDetails/BuildDetails.module.scss";
 
@@ -16,8 +17,6 @@ interface BuildActionsProps {
   downloads: number;
   schematicKey: string | null;
 }
-
-const countFormat = new Intl.NumberFormat("en-US");
 
 const HeartIcon = () => (
   <svg
@@ -64,6 +63,9 @@ const BuildActions = ({
 }: BuildActionsProps) => {
   const router = useRouter();
   const { status } = useAuth();
+  const locale = useLocale();
+  const labels = useLabels(buildDetailsLabels);
+  const countFormat = new Intl.NumberFormat(LOCALE_TAGS[locale]);
   const interacted = useRef(false);
   const [likesCount, setLikesCount] = useState(likes);
   const [downloadsCount, setDownloadsCount] = useState(downloads);
@@ -157,7 +159,7 @@ const BuildActions = ({
   return (
     <aside className={`${styles.card} ${styles.getBuildCard}`}>
       <h2 className={styles.getBuildTitle}>
-        {buildDetailsLabels.getBuildTitle}
+        {labels.getBuildTitle}
       </h2>
 
       <div className={styles.statsCard}>
@@ -166,7 +168,7 @@ const BuildActions = ({
             <span className={`${styles.statIcon} ${styles.likesIcon}`}>
               <HeartIcon />
             </span>
-            {buildDetailsLabels.likesLabel}
+            {labels.likesLabel}
           </span>
           <span className={styles.statValue}>{countFormat.format(likesCount)}</span>
         </div>
@@ -176,7 +178,7 @@ const BuildActions = ({
             <span className={`${styles.statIcon} ${styles.downloadsIcon}`}>
               <DownloadIcon />
             </span>
-            {buildDetailsLabels.downloadsLabel}
+            {labels.downloadsLabel}
           </span>
           <span className={styles.statValue}>
             {countFormat.format(downloadsCount)}
@@ -192,7 +194,7 @@ const BuildActions = ({
           onClick={() => void handleDownload()}
         >
           <DownloadIcon />
-          {buildDetailsLabels.downloadSchematic}
+          {labels.downloadSchematic}
         </button>
         <button
           className={`${styles.favoriteButton} ${
@@ -204,14 +206,14 @@ const BuildActions = ({
         >
           <HeartIcon />
           {liked
-            ? buildDetailsLabels.removeFromFavorites
-            : buildDetailsLabels.addToFavorites}
+            ? labels.removeFromFavorites
+            : labels.addToFavorites}
         </button>
       </div>
 
       {downloadError ? (
         <p className={styles.inlineError} role="alert">
-          {buildDetailsLabels.downloadError}
+          {labels.downloadError}
         </p>
       ) : null}
     </aside>

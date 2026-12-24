@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { useAuth } from "@/entities/users/model/AuthProvider";
 import { getErrorMessage } from "@/shared/api/get-error-message";
+import { useLabels } from "@/shared/i18n";
 import Button from "@/shared/ui/Button/Button";
 import TextField from "@/shared/ui/TextField/TextField";
 import { authLabels } from "../../constants/authLabels";
@@ -16,6 +17,7 @@ function isPasswordValid(password: string) {
 }
 
 const RegisterForm = () => {
+  const labels = useLabels(authLabels);
   const router = useRouter();
   const { register } = useAuth();
 
@@ -30,7 +32,7 @@ const RegisterForm = () => {
     event.preventDefault();
 
     if (!isPasswordValid(password)) {
-      setValidationError(authLabels.errors.password);
+      setValidationError(labels.errors.password);
       return;
     }
 
@@ -49,15 +51,15 @@ const RegisterForm = () => {
   };
 
   const requestError = error
-    ? getErrorMessage(error, authLabels.errors.register)
+    ? getErrorMessage(error, labels.errors.register)
     : "";
   const formError = validationError || requestError;
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
       <TextField
-        label={authLabels.fields.name.label}
-        placeholder={authLabels.fields.name.placeholder}
+        label={labels.fields.name.label}
+        placeholder={labels.fields.name.placeholder}
         name="name"
         autoComplete="username"
         required
@@ -66,8 +68,8 @@ const RegisterForm = () => {
       />
 
       <TextField
-        label={authLabels.fields.email.label}
-        placeholder={authLabels.fields.email.placeholder}
+        label={labels.fields.email.label}
+        placeholder={labels.fields.email.placeholder}
         type="email"
         name="email"
         autoComplete="email"
@@ -77,9 +79,11 @@ const RegisterForm = () => {
       />
 
       <TextField
-        label={authLabels.fields.password.label}
-        placeholder={authLabels.fields.password.registerPlaceholder}
-        hint={authLabels.register.passwordHint}
+        label={labels.fields.password.label}
+        placeholder={labels.fields.password.registerPlaceholder}
+        showPasswordLabel={labels.fields.password.show}
+        hidePasswordLabel={labels.fields.password.hide}
+        hint={labels.register.passwordHint}
         type="password"
         name="password"
         autoComplete="new-password"
@@ -89,7 +93,7 @@ const RegisterForm = () => {
         onChange={(event) => setPassword(event.target.value)}
       />
 
-      <p className={styles.terms}>{authLabels.register.terms}</p>
+      <p className={styles.terms}>{labels.register.terms}</p>
 
       {formError ? (
         <p className={styles.error} role="alert">
@@ -99,8 +103,8 @@ const RegisterForm = () => {
 
       <Button type="submit" fullWidth className={styles.submit} disabled={isPending}>
         {isPending
-          ? authLabels.register.submitting
-          : authLabels.register.submit}
+          ? labels.register.submitting
+          : labels.register.submit}
       </Button>
     </form>
   );

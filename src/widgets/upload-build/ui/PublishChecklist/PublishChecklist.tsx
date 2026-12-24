@@ -1,3 +1,4 @@
+import { useLabels } from "@/shared/i18n";
 import { uploadBuildLabels } from "../../constants/uploadBuildLabels";
 import styles from "../UploadBuild/UploadBuild.module.scss";
 
@@ -12,13 +13,14 @@ interface PublishChecklistProps {
 }
 
 const PublishChecklist = ({ items }: PublishChecklistProps) => {
+  const labels = useLabels(uploadBuildLabels);
   const doneCount = items.filter((item) => item.done).length;
 
   return (
     <section className={styles.checklistCard}>
       <div className={styles.checklistHeading}>
         <h2 className={styles.sectionTitle}>
-          {uploadBuildLabels.publishChecklistTitle}
+          {labels.publishChecklistTitle}
         </h2>
         <span className={styles.checklistCount}>
           {doneCount}/{items.length}

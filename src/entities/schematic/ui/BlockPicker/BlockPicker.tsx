@@ -14,6 +14,11 @@ interface BlockPickerProps {
   placeholder: string;
   emptyLabel: string;
   onChange: (value: string) => void;
+  onSubmit?: () => void;
+  tone?: "dark" | "light";
+  maxOptions?: number;
+  className?: string;
+  listClassName?: string;
 }
 
 function toQuery(value: string): string {
@@ -27,6 +32,11 @@ const BlockPicker = ({
   placeholder,
   emptyLabel,
   onChange,
+  onSubmit,
+  tone = "dark",
+  maxOptions = MAX_OPTIONS,
+  className = "",
+  listClassName = "",
 }: BlockPickerProps) => {
   const listId = useId();
   const listRef = useRef<HTMLDivElement>(null);
@@ -36,7 +46,7 @@ const BlockPicker = ({
   const query = toQuery(value);
   const options = useMemo(() => {
     if (!query) {
-      return suggestions.slice(0, MAX_OPTIONS);
+      return suggestions.slice(0, maxOptions);
     }
 
     const starts = suggestions.filter((name) => name.startsWith(query));
@@ -44,8 +54,8 @@ const BlockPicker = ({
       (name) => !name.startsWith(query) && name.includes(query),
     );
 
-    return [...starts, ...contains].slice(0, MAX_OPTIONS);
-  }, [query, suggestions]);
+    return [...starts, ...contains].slice(0, maxOptions);
+  }, [query, suggestions, maxOptions]);
 
   const showList = isOpen && (options.length > 0 || query.length > 0);
 
@@ -86,6 +96,13 @@ const BlockPicker = ({
       return;
     }
 
+    if (event.key === "Enter" && onSubmit) {
+      event.preventDefault();
+      setIsOpen(false);
+      onSubmit();
+      return;
+    }
+
     if (event.key === "Escape" && isOpen) {
       event.preventDefault();
       setIsOpen(false);
@@ -94,7 +111,9 @@ const BlockPicker = ({
   };
 
   return (
-    <div className={styles.picker}>
+    <div
+      className={`${styles.picker} ${tone === "light" ? styles.light : ""} ${className}`}
+    >
       <div className={styles.field}>
         <span
           className={`${styles.swatch} ${query ? "" : styles.swatchEmpty}`}
@@ -130,7 +149,12 @@ const BlockPicker = ({
       </div>
 
       {showList ? (
-        <div ref={listRef} id={listId} className={styles.list} role="listbox">
+        <div
+          ref={listRef}
+          id={listId}
+          className={`${styles.list} ${listClassName}`}
+          role="listbox"
+        >
           {options.length === 0 ? (
             <p className={styles.empty}>{emptyLabel}</p>
           ) : (

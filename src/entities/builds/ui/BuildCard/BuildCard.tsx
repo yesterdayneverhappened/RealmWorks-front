@@ -2,14 +2,17 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { categoryName } from "@/entities/categories/constants/categoryLabels";
 import { useMediaCover } from "@/entities/files/hooks/useMediaCover";
 import TagsList from "@/entities/tags/ui/TagsList/TagsList";
 import UserInline from "@/entities/users/ui/UserInline/UserInline";
+import { useLocale } from "@/shared/i18n";
 import { formatCount } from "@/shared/lib/format-count";
 import type { BuildCardData, BuildPreviewTone } from "../../types/build-card";
 import CommentIcon from "../icons/CommentIcon";
 import DownloadIcon from "../icons/DownloadIcon";
 import HeartIcon from "../icons/HeartIcon";
+import ReadinessBadge from "../ReadinessBadge/ReadinessBadge";
 import styles from "./BuildCards.module.scss";
 
 interface BuildCardProps {
@@ -27,6 +30,7 @@ const previewToneClass: Record<BuildPreviewTone, string> = {
 
 const BuildCard = ({ build }: BuildCardProps) => {
   const cover = useMediaCover(build.imageUrl);
+  const locale = useLocale();
   const sized = cover.ratio !== null;
 
   return (
@@ -54,7 +58,16 @@ const BuildCard = ({ build }: BuildCardProps) => {
             />
           ) : null}
 
-          <span className={styles.previewLabel}>{build.category}</span>
+          <span className={styles.previewLabel}>
+            {categoryName(undefined, build.category, locale)}
+          </span>
+
+          {build.readiness !== undefined ? (
+            <ReadinessBadge
+              readiness={build.readiness}
+              className={styles.previewReadiness}
+            />
+          ) : null}
         </div>
 
         <div className={styles.details}>

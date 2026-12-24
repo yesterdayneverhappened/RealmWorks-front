@@ -378,6 +378,13 @@ function spongeFromModel(model: SchematicModel, edits: SchematicEdits): NbtDocum
   };
 }
 
+/** Writes a model that has no source file, such as a generated one, as a Sponge v2 schematic. */
+export function exportModelAsSponge(model: SchematicModel): Promise<Blob> {
+  return writeNbtDocument(
+    spongeFromModel(model, { replacements: new Map(), removed: new Set() }),
+  );
+}
+
 export async function exportSchematic(
   original: ArrayBuffer,
   model: SchematicModel,

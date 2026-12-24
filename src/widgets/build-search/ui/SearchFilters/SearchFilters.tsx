@@ -1,167 +1,98 @@
-import {
-  buildSearchLabels,
-  type SizeId,
-  type ToggleId,
-  type VersionId,
-} from "../../constants/buildSearchLabels";
+"use client";
+
+import type { ReactNode } from "react";
+import { categoryName } from "@/entities/categories/constants/categoryLabels";
+import type { Category } from "@/entities/categories/types/category";
+import type { TagOption } from "@/entities/tags/api/get-tags";
+import { useLabels, useLocale } from "@/shared/i18n";
+import { buildSearchLabels } from "../../constants/buildSearchLabels";
 import styles from "../BuildSearch/BuildSearch.module.scss";
 
-export interface CategoryOption {
-  name: string;
-  count: number;
-}
-
 interface SearchFiltersProps {
-  categories: CategoryOption[];
-  tags: string[];
-  selectedCategories: string[];
+  inventory: ReactNode;
+  categories: Category[];
+  tags: TagOption[];
+  selectedCategory: string | null;
   selectedTags: string[];
-  size: SizeId;
-  version: VersionId;
-  toggles: Record<ToggleId, boolean>;
-  onToggleCategory: (category: string) => void;
-  onToggleTag: (tag: string) => void;
-  onSizeChange: (size: SizeId) => void;
-  onVersionChange: (version: VersionId) => void;
-  onToggleOption: (option: ToggleId) => void;
+  onCategoryChange: (slug: string | null) => void;
+  onToggleTag: (slug: string) => void;
   onReset: () => void;
 }
 
 const SearchFilters = ({
+  inventory,
   categories,
   tags,
-  selectedCategories,
+  selectedCategory,
   selectedTags,
-  size,
-  version,
-  toggles,
-  onToggleCategory,
+  onCategoryChange,
   onToggleTag,
-  onSizeChange,
-  onVersionChange,
-  onToggleOption,
   onReset,
 }: SearchFiltersProps) => {
+  const locale = useLocale();
+  const labels = useLabels(buildSearchLabels);
+
   return (
-    <section
-      className={styles.filtersCard}
-      aria-label={buildSearchLabels.filtersAriaLabel}
-    >
+    <section className={styles.filtersCard} aria-label={labels.filtersAriaLabel}>
       <div className={styles.filtersHeader}>
-        <h2 className={styles.filtersTitle}>
-          {buildSearchLabels.filtersTitle}
-        </h2>
+        <h2 className={styles.filtersTitle}>{labels.filtersTitle}</h2>
         <button className={styles.resetButton} type="button" onClick={onReset}>
-          {buildSearchLabels.resetFilters}
+          {labels.resetFilters}
         </button>
       </div>
 
-      <fieldset className={styles.group}>
-        <legend className={styles.groupTitle}>
-          {buildSearchLabels.categoriesTitle}
-        </legend>
+      <div className={styles.group}>{inventory}</div>
 
-        <div className={styles.checkList}>
-          {categories.map((category) => (
-            <label key={category.name} className={styles.check}>
-              <input
-                type="checkbox"
-                className={styles.checkInput}
-                checked={selectedCategories.includes(category.name)}
-                onChange={() => onToggleCategory(category.name)}
-              />
-              <span className={styles.checkLabel}>{category.name}</span>
-              <span className={styles.checkCount}>{category.count}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      {categories.length > 0 ? (
+        <fieldset className={styles.group}>
+          <legend className={styles.groupTitle}>{labels.categoriesTitle}</legend>
 
-      <fieldset className={styles.group}>
-        <legend className={styles.groupTitle}>
-          {buildSearchLabels.tagsTitle}
-        </legend>
+          <div className={styles.checkList}>
+            {[
+              { slug: null, name: labels.allCategories },
+              ...categories.map((category) => ({
+                slug: category.slug,
+                name: categoryName(category.slug, category.name, locale),
+              })),
+            ].map((category) => (
+              <label key={category.slug ?? "all"} className={styles.check}>
+                <input
+                  type="radio"
+                  name="category"
+                  className={styles.checkInput}
+                  checked={selectedCategory === category.slug}
+                  onChange={() => onCategoryChange(category.slug)}
+                />
+                <span className={styles.checkLabel}>{category.name}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
 
-        <div className={styles.tagChips}>
-          {tags.map((tag) => {
-            const isActive = selectedTags.includes(tag);
+      {tags.length > 0 ? (
+        <fieldset className={styles.group}>
+          <legend className={styles.groupTitle}>{labels.tagsTitle}</legend>
 
-            return (
-              <button
-                key={tag}
-                type="button"
-                aria-pressed={isActive}
-                className={`${styles.tagChip} ${isActive ? styles.tagChipActive : ""}`}
-                onClick={() => onToggleTag(tag)}
-              >
-                #{tag}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
+          <div className={styles.tagChips}>
+            {tags.map((tag) => {
+              const isActive = selectedTags.includes(tag.slug);
 
-      <fieldset className={styles.group}>
-        <legend className={styles.groupTitle}>
-          {buildSearchLabels.sizeTitle}
-        </legend>
-
-        <div className={styles.checkList}>
-          {buildSearchLabels.sizeOptions.map((option) => (
-            <label key={option.id} className={styles.check}>
-              <input
-                type="radio"
-                name="footprint"
-                className={styles.checkInput}
-                checked={size === option.id}
-                onChange={() => onSizeChange(option.id)}
-              />
-              <span className={styles.checkLabel}>{option.label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset className={styles.group}>
-        <legend className={styles.groupTitle}>
-          {buildSearchLabels.versionTitle}
-        </legend>
-
-        <div className={styles.checkList}>
-          {buildSearchLabels.versionOptions.map((option) => (
-            <label key={option.id} className={styles.check}>
-              <input
-                type="radio"
-                name="version"
-                className={styles.checkInput}
-                checked={version === option.id}
-                onChange={() => onVersionChange(option.id)}
-              />
-              <span className={styles.checkLabel}>{option.label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset className={styles.group}>
-        <legend className={styles.groupTitle}>
-          {buildSearchLabels.optionsTitle}
-        </legend>
-
-        <div className={styles.checkList}>
-          {buildSearchLabels.toggleOptions.map((option) => (
-            <label key={option.id} className={styles.check}>
-              <input
-                type="checkbox"
-                className={styles.checkInput}
-                checked={toggles[option.id]}
-                onChange={() => onToggleOption(option.id)}
-              />
-              <span className={styles.checkLabel}>{option.label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+              return (
+                <button
+                  key={tag.slug}
+                  type="button"
+                  aria-pressed={isActive}
+                  className={`${styles.tagChip} ${isActive ? styles.tagChipActive : ""}`}
+                  onClick={() => onToggleTag(tag.slug)}
+                >
+                  #{tag.name}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      ) : null}
     </section>
   );
 };

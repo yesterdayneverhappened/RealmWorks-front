@@ -1,18 +1,20 @@
 import Link from "next/link";
+import { getLabels } from "@/shared/i18n/get-locale.server";
 import { authLabels } from "../../constants/authLabels";
 import AuthLayout from "../AuthLayout/AuthLayout";
 import LoginForm from "../LoginForm/LoginForm";
 
-const SignIn = () => {
+const SignIn = async () => {
+  const { login } = await getLabels(authLabels);
+
   return (
     <AuthLayout
-      eyebrow={authLabels.login.eyebrow}
-      title={authLabels.login.title}
-      subtitle={authLabels.login.subtitle}
+      eyebrow={login.eyebrow}
+      title={login.title}
+      subtitle={login.subtitle}
       footer={
         <>
-          {authLabels.login.footerText}{" "}
-          <Link href="/register">{authLabels.login.footerLink}</Link>
+          {login.footerText} <Link href="/register">{login.footerLink}</Link>
         </>
       }
     >

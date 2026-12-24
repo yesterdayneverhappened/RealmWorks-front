@@ -1,4 +1,6 @@
-export const buildDetailsLabels = {
+import { defineLabels } from "@/shared/i18n/config";
+
+const en = {
   publishedPrefix: "Published",
   followCreator: "+ Follow Creator",
   galleryAriaLabel: "Build gallery",
@@ -26,3 +28,35 @@ export const buildDetailsLabels = {
   missing: "This build is not available.",
   loadError: "Could not load this build.",
 };
+
+export const buildDetailsLabels = defineLabels({
+  en,
+  ru: {
+    publishedPrefix: "Опубликовано",
+    followCreator: "+ Подписаться",
+    galleryAriaLabel: "Галерея постройки",
+    galleryThumbnailAriaLabel: "Показать фото",
+    previousPhoto: "Предыдущее фото",
+    nextPhoto: "Следующее фото",
+    aboutTitle: "О постройке",
+    commentsTitle: "Комментарии",
+    noComments: "Комментариев пока нет.",
+    commentsLoadError: "Не удалось загрузить комментарии.",
+    commentInputPlaceholder: "Поделитесь мнением или задайте вопрос...",
+    commentComposerAriaLabel: "Написать комментарий",
+    commentSubmitAriaLabel: "Отправить комментарий",
+    commentError: "Не удалось отправить комментарий.",
+    loadMoreComments: "Показать ещё комментарии",
+    getBuildTitle: "Скачать постройку",
+    likesLabel: "Лайки",
+    downloadsLabel: "Скачивания",
+    downloadSchematic: "Скачать схематику",
+    downloadError: "Не удалось скачать схематику.",
+    addToFavorites: "В избранное",
+    removeFromFavorites: "Убрать из избранного",
+    relatedTitle: "Похожие постройки",
+    relatedAuthorPrefix: "от",
+    missing: "Эта постройка недоступна.",
+    loadError: "Не удалось загрузить постройку.",
+  },
+});

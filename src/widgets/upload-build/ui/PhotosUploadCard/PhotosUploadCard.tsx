@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useLabels } from "@/shared/i18n";
 import { uploadBuildLabels } from "../../constants/uploadBuildLabels";
 import type { UploadPhoto } from "../../types";
 import FileDropzone from "../FileDropzone/FileDropzone";
@@ -26,23 +27,25 @@ interface PhotosUploadCardProps {
 }
 
 const PhotosUploadCard = ({ photos, onPhotosChange }: PhotosUploadCardProps) => {
+  const labels = useLabels(uploadBuildLabels);
+
   return (
     <section className={styles.card}>
       <div className={styles.sectionHeading}>
-        <h2 className={styles.sectionTitle}>{uploadBuildLabels.mediaTitle}</h2>
+        <h2 className={styles.sectionTitle}>{labels.mediaTitle}</h2>
         <p className={styles.sectionDescription}>
-          {uploadBuildLabels.mediaDescription}
+          {labels.mediaDescription}
         </p>
       </div>
 
       <FileDropzone
-        title={uploadBuildLabels.uploadPhotos}
-        hint={uploadBuildLabels.coverHint}
+        title={labels.uploadPhotos}
+        hint={labels.coverHint}
         accept="image/png,image/jpeg,image/webp"
         multiple
         icon={<UploadIcon />}
-        rejectMessage={uploadBuildLabels.photoReject}
-        removeLabel={uploadBuildLabels.removeFile}
+        rejectMessage={labels.photoReject}
+        removeLabel={labels.removeFile}
         isAccepted={isPhoto}
         files={photos.map((photo) => photo.file)}
         onFilesChange={onPhotosChange}
@@ -63,13 +66,13 @@ const PhotosUploadCard = ({ photos, onPhotosChange }: PhotosUploadCardProps) => 
               />
               {index === 0 && (
                 <span className={styles.photoCover}>
-                  {uploadBuildLabels.coverBadge}
+                  {labels.coverBadge}
                 </span>
               )}
               <button
                 type="button"
                 className={styles.photoRemove}
-                aria-label={`${uploadBuildLabels.removeFile} ${photo.file.name}`}
+                aria-label={`${labels.removeFile} ${photo.file.name}`}
                 onClick={() =>
                   onPhotosChange(
                     photos

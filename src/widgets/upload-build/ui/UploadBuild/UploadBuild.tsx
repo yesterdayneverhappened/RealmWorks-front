@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 import { createBuild } from "@/entities/builds/api/create-build";
 import { getCategories } from "@/entities/categories/api/get-categories";
+import { categoryName } from "@/entities/categories/constants/categoryLabels";
 import type { Category } from "@/entities/categories/types/category";
 import { uploadImage, uploadSchematic } from "@/entities/files/api/upload-file";
 import { useAuth } from "@/entities/users/model/AuthProvider";
 import { getErrorMessage } from "@/shared/api/get-error-message";
+import { useLabels, useLocale } from "@/shared/i18n";
 import { revalidateHomeFeed } from "../../actions/revalidate-home";
 import { uploadBuildLabels } from "../../constants/uploadBuildLabels";
 import { type UploadPhoto, uploadFileKey } from "../../types";
@@ -24,6 +26,7 @@ import styles from "./UploadBuild.module.scss";
 const UploadBuild = () => {
   const router = useRouter();
   const { user } = useAuth();
+  const locale = useLocale();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
@@ -36,10 +39,14 @@ const UploadBuild = () => {
   const [schematic, setSchematic] = useState<File | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
   const [error, setError] = useState("");
-  const { checklist } = uploadBuildLabels;
-  const selectedCategory =
-    categories.find((category) => category.id === selectedCategoryId)?.name ??
-    "";
+  const labels = useLabels(uploadBuildLabels);
+  const { checklist } = labels;
+  const selectedCategoryItem = categories.find(
+    (category) => category.id === selectedCategoryId,
+  );
+  const selectedCategory = selectedCategoryItem
+    ? categoryName(selectedCategoryItem.slug, selectedCategoryItem.name, locale)
+    : "";
   const checklistItems = [
     { id: "photo", label: checklist.photo, done: photos.length > 0 },
     {
@@ -72,7 +79,7 @@ const UploadBuild = () => {
       .catch((requestError: unknown) => {
         if (active) {
           setError(
-            getErrorMessage(requestError, uploadBuildLabels.errors.publish),
+            getErrorMessage(requestError, labels.errors.publish),
           );
         }
       });
@@ -80,7 +87,7 @@ const UploadBuild = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [labels.errors.publish]);
 
   const toggleTag = (tag: string) => {
     setSelectedTags((current) =>
@@ -142,7 +149,7 @@ const UploadBuild = () => {
     }
 
     if (!canPublish || !selectedCategoryId || !version || !schematic) {
-      setError(uploadBuildLabels.errors.incomplete);
+      setError(labels.errors.incomplete);
       return;
     }
 
@@ -171,11 +178,11 @@ const UploadBuild = () => {
       router.refresh();
     } catch (requestError) {
       if (isAxiosError(requestError) && requestError.response?.status === 401) {
-        setError(uploadBuildLabels.errors.auth);
+        setError(labels.errors.auth);
         return;
       }
 
-      setError(getErrorMessage(requestError, uploadBuildLabels.errors.publish));
+      setError(getErrorMessage(requestError, labels.errors.publish));
     } finally {
       setIsPublishing(false);
     }

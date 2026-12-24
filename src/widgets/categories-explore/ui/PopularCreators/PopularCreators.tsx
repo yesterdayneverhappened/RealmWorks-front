@@ -1,13 +1,13 @@
 import Link from "next/link";
+import { categoryName } from "@/entities/categories/constants/categoryLabels";
 import { getFileUrlOnServer } from "@/entities/files/api/get-file-url.server";
 import { getPopularUsersOnServer } from "@/entities/users/api/get-popular-users.server";
 import { avatarToneFor } from "@/entities/users/lib/avatar-tone";
 import UserAvatar from "@/entities/users/ui/UserAvatar/UserAvatar";
+import { getLocale } from "@/shared/i18n/get-locale.server";
 import { formatCount } from "@/shared/lib/format-count";
 import { categoriesExploreLabels } from "../../constants/categoriesExploreLabels";
 import styles from "./PopularCreators.module.scss";
-
-const labels = categoriesExploreLabels.creators;
 
 async function resolveAvatar(key: string | null): Promise<string | null> {
   if (!key) {
@@ -22,6 +22,8 @@ async function resolveAvatar(key: string | null): Promise<string | null> {
 }
 
 const PopularCreators = async () => {
+  const locale = await getLocale();
+  const labels = categoriesExploreLabels[locale].creators;
   const creators = await getPopularUsersOnServer(4).catch((error: unknown) => {
     console.error("Failed to load popular creators", error);
     return [];
@@ -73,7 +75,9 @@ const PopularCreators = async () => {
                       href={`/categories/${creator.topCategory.slug}`}
                       className={styles.category}
                     >
-                      {labels.topCategory(creator.topCategory.name)}
+                      {labels.topCategory(
+                        categoryName(creator.topCategory.slug, creator.topCategory.name, locale),
+                      )}
                     </Link>
                   ) : (
                     <span className={styles.categoryMuted}>{labels.noCategory}</span>

@@ -1,4 +1,3 @@
-import { formatBuildDate } from "@/entities/builds/lib/format-build-date";
 import type { BuildComment } from "@/entities/builds/types/comment";
 import { avatarToneFor } from "@/entities/users/lib/avatar-tone";
 import type { UserAvatarTone } from "@/entities/users/types/user";
@@ -26,7 +25,7 @@ export function mapCommentToView(comment: BuildComment): CommentView {
     author: comment.user.name,
     avatarUrl: avatarUrl(comment.user.avatarUrl),
     avatarTone: avatarToneFor(comment.user.id),
-    createdAt: formatBuildDate(comment.createdAt),
+    createdAt: comment.createdAt,
     text: comment.content,
   };
 }

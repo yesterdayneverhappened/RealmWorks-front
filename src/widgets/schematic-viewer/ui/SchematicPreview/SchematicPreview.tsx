@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useResourcePacks } from "@/entities/schematic/hooks/useResourcePacks";
 import { useSchematic } from "@/entities/schematic/hooks/useSchematic";
+import SchematicCanvas from "@/entities/schematic/ui/SchematicCanvas/SchematicCanvas";
+import { useLabels, useNumberFormat } from "@/shared/i18n";
 import { schematicViewerLabels } from "../../constants/schematicViewerLabels";
-import SchematicCanvas from "../SchematicCanvas/SchematicCanvas";
 import styles from "./SchematicPreview.module.scss";
 
 interface SchematicPreviewProps {
@@ -14,15 +15,15 @@ interface SchematicPreviewProps {
 
 const EMPTY_HIDDEN: ReadonlySet<number> = new Set();
 const EMPTY_OVERRIDES: ReadonlyMap<number, string> = new Map();
-const numberFormat = new Intl.NumberFormat("en-US");
-
 const SchematicPreview = ({ buildId, hasSchematic }: SchematicPreviewProps) => {
+  const labels = useLabels(schematicViewerLabels);
+  const numberFormat = useNumberFormat();
   const { data, isPending, isError } = useSchematic(buildId, hasSchematic);
   const model = data?.model;
   const { library } = useResourcePacks();
 
   return (
-    <section className={styles.preview} aria-label={schematicViewerLabels.previewTitle}>
+    <section className={styles.preview} aria-label={labels.previewTitle}>
       {model ? (
         <SchematicCanvas
           model={model}
@@ -38,25 +39,25 @@ const SchematicPreview = ({ buildId, hasSchematic }: SchematicPreviewProps) => {
       ) : null}
 
       {!hasSchematic ? (
-        <p className={styles.state}>{schematicViewerLabels.noSchematic}</p>
+        <p className={styles.state}>{labels.noSchematic}</p>
       ) : isError ? (
         <p className={styles.state} role="alert">
-          {schematicViewerLabels.loadError}
+          {labels.loadError}
         </p>
       ) : isPending ? (
         <div className={styles.loading}>
           <span className={styles.spinner} aria-hidden="true" />
-          <span>{schematicViewerLabels.loading}</span>
+          <span>{labels.loading}</span>
         </div>
       ) : null}
 
       <div className={styles.header}>
-        <span className={styles.badge}>{schematicViewerLabels.previewTitle}</span>
+        <span className={styles.badge}>{labels.previewTitle}</span>
         {model ? (
           <span className={styles.meta}>
             {model.width} × {model.height} × {model.length} ·{" "}
             {numberFormat.format(model.totalBlocks)}{" "}
-            {schematicViewerLabels.blocksSuffix}
+            {labels.blocksSuffix}
           </span>
         ) : null}
       </div>
@@ -81,7 +82,7 @@ const SchematicPreview = ({ buildId, hasSchematic }: SchematicPreviewProps) => {
           >
             <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
           </svg>
-          {schematicViewerLabels.openViewer}
+          {labels.openViewer}
         </Link>
       ) : null}
     </section>

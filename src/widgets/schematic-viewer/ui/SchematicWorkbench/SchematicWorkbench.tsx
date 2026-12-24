@@ -23,11 +23,15 @@ import {
 } from "@/entities/schematic/lib/block-state";
 import { exportSchematic } from "@/entities/schematic/lib/export-schematic";
 import type { SchematicFile } from "@/entities/schematic/types/schematic";
+import BlockPicker from "@/entities/schematic/ui/BlockPicker/BlockPicker";
+import SchematicCanvas from "@/entities/schematic/ui/SchematicCanvas/SchematicCanvas";
+import { useLabels, useNumberFormat } from "@/shared/i18n";
 import { COMMON_BLOCKS } from "../../constants/common-blocks";
-import { schematicViewerLabels as labels } from "../../constants/schematicViewerLabels";
-import BlockPicker from "../BlockPicker/BlockPicker";
+import {
+  type ViewerSection as Section,
+  schematicViewerLabels,
+} from "../../constants/schematicViewerLabels";
 import ControlsHint from "../ControlsHint/ControlsHint";
-import SchematicCanvas from "../SchematicCanvas/SchematicCanvas";
 import SchematicDownloadDialog, {
   type DownloadVariant,
 } from "../SchematicDownloadDialog/SchematicDownloadDialog";
@@ -41,8 +45,6 @@ interface SchematicWorkbenchProps {
 }
 
 type LayerMode = "upTo" | "single";
-
-type Section = keyof typeof labels.tabs;
 
 const SECTIONS: Section[] = ["layers", "block", "textures", "materials", "view"];
 
@@ -74,8 +76,6 @@ interface EditHistory {
 const HISTORY_LIMIT = 100;
 const EMPTY_EDITS: Edits = { hidden: new Set(), replacements: new Map() };
 const NO_NAMES: ReadonlySet<string> = new Set();
-const numberFormat = new Intl.NumberFormat("en-US");
-
 function isTyping(target: EventTarget | null) {
   const element = target as HTMLElement | null;
 
@@ -178,6 +178,8 @@ const SectionIcon = ({ section }: { section: Section }) => (
 );
 
 const TexturesPanel = ({ className }: { className: string }) => {
+  const labels = useLabels(schematicViewerLabels);
+  const numberFormat = useNumberFormat();
   const { status, packs, pending, busy, error } = useResourcePacks();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -275,6 +277,8 @@ const Workbench = ({
   version,
   file,
 }: Omit<SchematicWorkbenchProps, "hasSchematic"> & { file: SchematicFile }) => {
+  const labels = useLabels(schematicViewerLabels);
+  const numberFormat = useNumberFormat();
   const { model } = file;
   const { library } = useResourcePacks();
   const topLayer = model.height;
@@ -701,7 +705,10 @@ const Workbench = ({
               <div className={styles.changesHeader}>
                 <span className={styles.changesDot} aria-hidden="true" />
                 <span className={styles.changesSummary}>
-                  {labels.changesSummary(replacements.size, replacedBlockCount)}
+                  {labels.changesSummary(
+                    replacements.size,
+                    numberFormat.format(replacedBlockCount),
+                  )}
                 </span>
                 <button
                   type="button"
@@ -1128,6 +1135,7 @@ const SchematicWorkbench = ({
   version,
   hasSchematic,
 }: SchematicWorkbenchProps) => {
+  const labels = useLabels(schematicViewerLabels);
   const { data, isPending, isError } = useSchematic(buildId, hasSchematic);
 
   if (data) {

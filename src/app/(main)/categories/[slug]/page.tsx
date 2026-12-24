@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { parseBuildSort } from "@/entities/builds/lib/parse-build-sort";
 import { getCategoryOnServer } from "@/entities/categories/api/get-category.server";
+import { categoryName } from "@/entities/categories/constants/categoryLabels";
+import { getLocale } from "@/shared/i18n/get-locale.server";
 import { PageBackdrop } from "@/shared/ui/PageBackdrop";
 import { BuildsFeed } from "@/widgets/builds-feed";
-import { buildsFeedLabels } from "@/widgets/builds-feed/constants/buildsFeedLabels";
 import BuildsFeedSkeleton from "@/widgets/builds-feed/ui/BuildsFeedSkeleton/BuildsFeedSkeleton";
 import { CategoryHero, CategoryMissing } from "@/widgets/category-details";
+import { categoryDetailsLabels } from "@/widgets/category-details/constants/categoryDetailsLabels";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -18,12 +20,16 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const category = await getCategoryOnServer(slug).catch(() => null);
+  const [category, locale] = await Promise.all([
+    getCategoryOnServer(slug).catch(() => null),
+    getLocale(),
+  ]);
+  const labels = categoryDetailsLabels[locale];
 
   return {
     title: category
-      ? `${category.name} builds | RealmWorks`
-      : "Category | RealmWorks",
+      ? labels.metaTitle(categoryName(category.slug, category.name, locale))
+      : labels.metaFallback,
   };
 }
 
@@ -48,6 +54,8 @@ const CategoryPage = async ({ params, searchParams }: PageProps) => {
     notFound();
   }
 
+  const labels = categoryDetailsLabels[await getLocale()];
+
   return (
     <PageBackdrop>
       <main>
@@ -60,7 +68,7 @@ const CategoryPage = async ({ params, searchParams }: PageProps) => {
             categoryId={category.id}
             sort={sort}
             tags={tag}
-            emptyLabel={buildsFeedLabels.emptyCategory}
+            emptyLabel={labels.emptyBuilds}
           />
         </Suspense>
       </main>

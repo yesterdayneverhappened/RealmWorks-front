@@ -1,4 +1,14 @@
-export const uploadBuildLabels = {
+import { defineLabels } from "@/shared/i18n/config";
+
+export const SUGGESTED_TAGS = ["Fantasy", "Sky", "MegaBuild", "SurvivalFriendly"];
+
+export const PREVIEW_COUNTS = {
+  likes: 0,
+  comments: 0,
+  downloads: 0,
+};
+
+const en = {
   eyebrow: "New Build",
   title: "Upload a Minecraft Build",
   description:
@@ -26,6 +36,7 @@ export const uploadBuildLabels = {
     "That file was skipped. Use .schem, .schematic, or .litematic.",
   removeFile: "Remove",
   coverBadge: "Cover",
+  metaTitle: "Upload a build | RealmWorks",
   fields: {
     title: "Title",
     titlePlaceholder: "Zephyr Cloud Castle & Gardens",
@@ -38,7 +49,6 @@ export const uploadBuildLabels = {
     tags: "Tags",
     tagsPlaceholder: "Fantasy, Sky, MegaBuild",
   },
-  suggestedTags: ["Fantasy", "Sky", "MegaBuild", "SurvivalFriendly"],
   errors: {
     incomplete:
       "Add a title, description, category, Minecraft version, photo, and schematic before publishing.",
@@ -52,12 +62,64 @@ export const uploadBuildLabels = {
     version: "Minecraft version selected",
     schematic: "Schematic file attached",
   },
-  preview: {
-    title: "Zephyr Cloud Castle & Gardens",
-    author: "BuilderBlock",
-    category: "Castles",
-    likes: 0,
-    comments: 0,
-    downloads: 0,
-  },
 };
+
+export const uploadBuildLabels = defineLabels({
+  en,
+  ru: {
+    eyebrow: "Новая постройка",
+    title: "Загрузить постройку Minecraft",
+    description:
+      "Добавьте скриншоты, файл схемы, категорию и теги, чтобы другие строители могли найти и скачать вашу постройку.",
+    draftStatus: "Черновик",
+    formTitle: "О постройке",
+    formDescription:
+      "Название, описание, фото, файл схемы, категория, версия и теги — всё, что увидят другие игроки.",
+    mediaTitle: "Фото",
+    mediaDescription:
+      "Сначала загрузите главную обложку, затем добавьте дополнительные кадры.",
+    schematicTitle: "Файл схемы",
+    schematicDescription: "Прикрепите файл .schem или .litematic для скачивания.",
+    previewTitle: "Предпросмотр",
+    publishChecklistTitle: "Перед публикацией",
+    uploadPhotos: "Перетащите фото сюда или выберите файлы",
+    uploadSchematic: "Перетащите файл схемы сюда или выберите его",
+    publish: "Опубликовать",
+    publishing: "Публикуем...",
+    saveDraft: "Сохранить черновик",
+    coverHint: "PNG, JPG или WEBP до 10 МБ",
+    schematicHint: ".schem, .schematic или .litematic",
+    photoReject:
+      "Часть файлов пропущена. Подойдут PNG, JPG или WEBP до 10 МБ.",
+    schematicReject:
+      "Файл пропущен. Подойдут .schem, .schematic или .litematic.",
+    removeFile: "Удалить",
+    coverBadge: "Обложка",
+    metaTitle: "Загрузить постройку | RealmWorks",
+    fields: {
+      title: "Название",
+      titlePlaceholder: "Замок в облаках с садами",
+      description: "Описание",
+      descriptionPlaceholder:
+        "Расскажите, чем особенен проект, как он строился и что входит в схему...",
+      category: "Категория",
+      version: "Версия Minecraft",
+      versionPlaceholder: "Выберите версию",
+      tags: "Теги",
+      tagsPlaceholder: "Fantasy, Sky, MegaBuild",
+    },
+    errors: {
+      incomplete:
+        "Перед публикацией добавьте название, описание, категорию, версию Minecraft, фото и файл схемы.",
+      auth: "Войдите, чтобы опубликовать постройку.",
+      publish: "Не получилось опубликовать постройку. Попробуйте ещё раз.",
+    },
+    checklist: {
+      photo: "Хотя бы одно фото",
+      details: "Название и описание",
+      category: "Категория выбрана",
+      version: "Версия Minecraft выбрана",
+      schematic: "Файл схемы прикреплён",
+    },
+  },
+});
